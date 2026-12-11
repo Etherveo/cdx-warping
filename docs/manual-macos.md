@@ -100,4 +100,4 @@ Key disimpan lokal dalam file akun dengan mode `0600`, bukan dienkripsi. Akun be
 
 Contoh di sini memakai lokasi default. Untuk kebutuhan lanjutan, `CDX_ROOT` dapat memilih folder runtime khusus; gunakan path absolut dan direktori nyata, bukan home, root filesystem, atau symlink. `CDX_CODEX_BIN` dapat memilih path absolut binary Codex asli, bukan launcher cdx.
 
-Dukungan macOS belum terbukti melalui pengujian langsung pada perangkat asli. Workflow CI macOS tersedia, tetapi belum dijalankan saat dokumentasi ini ditulis.
+CI macOS pada Node 20 dan 24 sudah lulus, tetapi dukungan macOS belum diuji langsung pada perangkat asli.

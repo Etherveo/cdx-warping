@@ -107,4 +107,4 @@ $parts = @($userPath -split ';' | Where-Object { $_ -and $_.Trim('"').Replace('/
 
 Buka terminal baru setelah perubahan PATH/uninstall. Detail tambahan ada di [troubleshooting](troubleshooting.md).
 
-Dukungan Windows belum terbukti melalui pengujian langsung pada perangkat asli. Workflow CI Windows tersedia, tetapi belum dijalankan saat dokumentasi ini ditulis.
+CI Windows pada Node 20 dan 24 sudah lulus, tetapi dukungan Windows belum diuji langsung pada perangkat asli.

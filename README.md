@@ -342,7 +342,7 @@ Saat uninstall, untuk **menyimpan data**, setujui pelepasan app/bin/PATH dengan 
 
 ## Dukungan platform dan pengujian
 
-Windows, Linux, dan macOS memiliki launcher dan implementasi setup. Windows/macOS belum terbukti melalui pengujian langsung pada perangkat asli. Workflow CI untuk ketiga OS pada Node 20 dan 24 sudah tersedia, tetapi **belum dijalankan saat dokumentasi ini ditulis**; keberadaan workflow bukan hasil pengujian yang lulus.
+Windows, Linux, dan macOS memiliki launcher dan implementasi setup. CI GitHub Actions untuk ketiga OS pada Node 20 dan 24 sudah lulus. Itu belum sama dengan pengujian langsung pada perangkat Windows/macOS asli atau koneksi API Xingchi sungguhan.
 
 Untuk memeriksa perubahan lokal:
 

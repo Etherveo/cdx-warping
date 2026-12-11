@@ -148,6 +148,6 @@ Gunakan `cdx -- --help` untuk bantuan Codex asli; `cdx help` dan `cdx --help` me
 - **Batch Windows:** `%`, `!`, newline, dan NUL ditolak pada argumen `.cmd/.bat`. Kutip kompleks juga dipengaruhi shell pemanggil. Gunakan binary Codex `.exe` asli melalui `CDX_CODEX_BIN` bila tersedia dan diperlukan. Detail ada di [manual Windows](manual-windows.md#powershell-izin-akun-dan-argumen-lanjutan).
 - **Runtime khusus:** `CDX_ROOT` harus menunjuk folder khusus cdx, bukan home atau root filesystem. Jangan arahkan tes ke runtime pengguna sungguhan. Launcher hasil setup membutuhkan struktur bin dan app yang sesuai; jangan memindahkan launcher sendirian.
 
-Windows/macOS belum terbukti melalui pengujian langsung pada perangkat asli. Workflow CI tersedia tetapi belum dijalankan saat dokumentasi ini ditulis. Tes lokal memakai runtime sementara dan Codex palsu; hasilnya tidak membuktikan login atau koneksi API Xingchi.
+CI Windows, Linux, dan macOS pada Node 20 dan 24 sudah lulus, tetapi Windows/macOS belum diuji langsung pada perangkat asli. Tes lokal memakai runtime sementara dan Codex palsu; hasilnya tidak membuktikan login atau koneksi API Xingchi.
 
 Kembali ke [README](../README.md) atau manual [Linux](manual-linux.md), [Windows](manual-windows.md), dan [macOS](manual-macos.md).
