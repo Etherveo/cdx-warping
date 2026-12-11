@@ -1,13 +1,13 @@
 # Pemecahan masalah
 
-Mulai dengan `cdx doctor`, lalu `cdx config` untuk melihat lokasi instalasi. Doctor hanya membaca: tidak memasang aplikasi, memperbaiki file, atau memuat nilai key. Jika `cdx` belum dikenali, gunakan launcher dari clone atau path lengkap seperti di bawah.
+Mulai dengan `cdx doctor`, lalu `cdx config` untuk melihat lokasi instalasi. Doctor hanya membaca: tidak memasang aplikasi, memperbaiki file, atau memuat nilai key. Jika `cdx` belum dikenali, gunakan launcher dari folder clone/hasil ekstrak atau path lengkap seperti di bawah.
 
 Jangan membagikan file akun, `.env`, cadangan runtime, atau sesi. Periksa juga config yang telah kamu edit sebelum membagikannya karena mungkin berisi rahasia tambahan.
 
 ## cdx tidak dikenali atau PATH belum terbaca
 
 1. Tutup terminal dan buka terminal baru agar perubahan PATH terbaca.
-2. Jika masih belum dikenali, masuk ke folder clone dan ulangi setup dengan command sesuai OS.
+2. Jika masih belum dikenali, masuk ke folder clone/hasil ekstrak dan ulangi setup dengan command sesuai OS.
 
 Windows, PowerShell:
 
@@ -43,7 +43,7 @@ Windows, PowerShell:
 & "$env:USERPROFILE\.cdx\bin\cdx.cmd" doctor
 ```
 
-Jika lokasi tersebut belum ada, gunakan launcher dari clone untuk setup terlebih dahulu. Jika kamu memakai `CDX_ROOT`, sesuaikan path lengkap dengan runtime yang dipilih.
+Jika lokasi tersebut belum ada, gunakan launcher dari folder clone/hasil ekstrak untuk setup terlebih dahulu. Jika kamu memakai `CDX_ROOT`, sesuaikan path lengkap dengan runtime yang dipilih.
 
 Pada POSIX, periksa shell yang tertulis di banner setup dan profile yang digunakan:
 
@@ -62,7 +62,7 @@ Di Windows, gunakan `cdx.cmd doctor` jika PowerShell memilih `.ps1` yang dibloki
 
 **Node tidak ditemukan atau terlalu lama:** pasang Node.js >=20, termasuk npm jika diperlukan, lalu buka terminal baru. Periksa `node --version` dan `npm --version`. cdx tidak memasang Node otomatis.
 
-**Codex belum ditemukan:** pastikan `codex --version` bekerja. Jika saat wizard kamu hanya menekan Enter pada `Pasang Codex melalui npm sekarang? [y/N]:`, pemasangan dilewati. Ulangi setup dari clone dan jawab **`y` lalu Enter** saat pertanyaan itu muncul. Alternatifnya, pasang Codex sendiri:
+**Codex belum ditemukan:** pastikan `codex --version` bekerja. Jika saat wizard kamu hanya menekan Enter pada `Pasang Codex melalui npm sekarang? [y/N]:`, pemasangan dilewati. Ulangi setup dari folder clone/hasil ekstrak dan jawab **`y` lalu Enter** saat pertanyaan itu muncul. Alternatifnya, pasang Codex sendiri:
 
 ```sh
 npm install -g @openai/codex
@@ -76,7 +76,7 @@ Jika `CDX_CODEX_BIN` diatur, pastikan nilainya menunjuk path absolut binary Code
 
 **Semua konfirmasi `[y/N]` memakai default tidak.** Enter saja atau `N` berarti menolak. Untuk setuju, ketik `y` lalu Enter. Ini juga berlaku untuk pemasangan Codex dan perubahan PATH.
 
-Ulangi setup dengan launcher dari clone seperti pada bagian PATH. Perhatikan:
+Ulangi setup dengan launcher dari folder clone/hasil ekstrak seperti pada bagian PATH. Perhatikan:
 
 - Setup dapat memperbarui app/launcher. Di Windows, adopsi runtime yang sudah ada perlu disetujui agar proses berlanjut.
 - Akun yang sudah tersimpan tidak diminta ulang oleh wizard.
@@ -129,7 +129,11 @@ Gunakan `cdx -- --help` untuk bantuan Codex asli; `cdx help` dan `cdx --help` me
 
 ## Update dan uninstall
 
-**Update menolak clone yang hilang/kotor:** clone sumber dicatat saat setup. Simpan perubahan lokalmu sendiri sebelum update, atau clone repo ke folder baru dan jalankan setup dari sana untuk mencatat sumber baru. cdx tidak menjalankan reset atau stash otomatis.
+**Update menolak instalasi ZIP/arsip:** instalasi tanpa `.git` tidak bisa update otomatis. Download asset ZIP (Windows) atau tar.gz (Linux/macOS) yang baru dari [GitHub Releases](https://github.com/Etherveo/cdx-warping/releases), ekstrak ke folder baru, lalu jalankan setup dari sana: `.\cdx.cmd setup` di PowerShell atau `./cdx setup` di Linux/macOS. ZIP juga bisa dipakai di Linux/macOS; jika `Permission denied`, jalankan `chmod +x ./cdx` dahulu. Git tidak diperlukan; Node.js >=20 tetap wajib. Gunakan runtime yang sama, tolak penggantian config, dan di Windows setujui adopsi agar akun, config, sesi, dan akun aktif dipertahankan.
+
+**Sumber setup hilang/tidak tercatat atau bukan path absolut ke folder:** clone repo atau download ZIP release dari halaman yang sama, lalu jalankan setup dari folder itu. Setup mencatat sumber baru. Untuk mempertahankan data, gunakan runtime yang sama dan tolak penggantian config; di Windows setujui adopsi.
+
+**Update menolak clone kotor:** simpan perubahan lokalmu sendiri sebelum update. cdx tidak menjalankan reset atau stash otomatis.
 
 **Pull fast-forward gagal:** periksa remote/upstream clone secara manual. cdx tidak melakukan merge otomatis dan tidak menyalin app jika pull gagal. Update app tidak mengubah config, akun, sesi, atau launcher.
 

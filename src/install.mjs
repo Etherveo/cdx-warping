@@ -27,7 +27,7 @@ export async function installApp(p, source = SOURCE_ROOT, { launchers = true, pl
     for (const name of (platform === 'win32' ? ['cdx.cmd', 'cdx.ps1'] : ['cdx'])) {
       const from = path.join(source, name), dest = path.join(p.bin, name);
       if (await exists(from)) await atomicWrite(dest, await fs.readFile(from), { mode: name === 'cdx' ? 0o755 : 0o644 });
-      else if (!await exists(dest)) throw new Error('Launcher sumber hilang. Jalankan setup dari clone repo.');
+      else if (!await exists(dest)) throw new Error('Launcher sumber hilang. Jalankan setup dari folder clone repo atau hasil ekstrak release.');
     }
   }
 }

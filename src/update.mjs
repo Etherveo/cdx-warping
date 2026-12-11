@@ -8,7 +8,12 @@ import { managePath } from './path-env.mjs';
 export async function checkUpdate(p, { git = findBinary('git'), execute = runSync } = {}) {
   const state = await readState(p);
   const source = state?.sourceRoot;
-  if (!source || !path.isAbsolute(source) || !await exists(path.join(source, '.git'))) throw new Error('Clone sumber hilang/tidak tercatat. Clone ulang repo, lalu jalankan setup dari clone.');
+  if (typeof source !== 'string' || !path.isAbsolute(source) || !await exists(source) || !(await fs.stat(source)).isDirectory()) {
+    throw new Error('Folder sumber hilang/tidak tercatat atau bukan path absolut ke folder. Clone repo atau download ZIP release dari https://github.com/Etherveo/cdx-warping/releases, lalu jalankan setup dari folder itu.');
+  }
+  if (!await exists(path.join(source, '.git'))) {
+    throw new Error('Instalasi ZIP/arsip tidak bisa update otomatis. Download release baru dari GitHub Releases: https://github.com/Etherveo/cdx-warping/releases, ekstrak, lalu jalankan setup lagi dari folder baru. Akun, config, sesi, dan akun aktif dipertahankan jika memakai runtime yang sama dan menolak penggantian config; di Windows setujui adopsi instalasi.');
+  }
   if (!git) throw new Error('Git tidak ditemukan di PATH. Pasang Git untuk update.');
   const top = execute(git, ['-C', source, 'rev-parse', '--show-toplevel']);
   if (top.status !== 0 || path.resolve(top.stdout.trim()) !== path.resolve(source)) throw new Error('Sumber bukan root clone Git yang tercatat. Jalankan setup dari root clone.');

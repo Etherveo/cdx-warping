@@ -2,20 +2,45 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fixture, snapshot, repo } from './support/helpers.mjs';
+import { fixture, snapshot, repo, cli } from './support/helpers.mjs';
 import { checkUpdate, update, uninstall } from '../src/update.mjs';
 import { readState, writeState, exists } from '../src/files.mjs';
 import { managePath } from '../src/path-env.mjs';
 import { runSync, findBinary } from '../src/platform.mjs';
 
-test('update menolak sumber hilang, kotor, tanpa konfirmasi', async t => {
-  const f = await fixture(t); const state = await readState(f.p);
+test('update menolak sumber kotor dan tanpa konfirmasi', async t => {
+  const f = await fixture(t);
   await assert.rejects(update(f.p), /konfirmasi/);
-  await writeState(f.p, { ...state, sourceRoot: path.join(f.dir, 'missing') });
-  await assert.rejects(checkUpdate(f.p), /hilang/);
-  await writeState(f.p, state);
   const execute = (_file, args) => args.includes('rev-parse') ? { status: 0, stdout: repo + '\n' } : { status: 0, stdout: ' M src/cli.mjs\n' };
   await assert.rejects(checkUpdate(f.p, { git: 'git-fixture', execute }), /kotor/);
+});
+test('sumber hilang/tidak tercatat/tidak absolut menawarkan clone atau ZIP tanpa perubahan runtime', async t => {
+  const f = await fixture(t); const state = await readState(f.p);
+  const file = path.join(f.dir, 'bukan-folder'); await fs.writeFile(file, 'fixture');
+  for (const sourceRoot of [path.join(f.dir, 'missing'), undefined, null, '', 'relative/source', 123, file]) {
+    await writeState(f.p, { ...state, sourceRoot });
+    const before = await snapshot(f.p.root);
+    const execute = () => assert.fail('Git tidak boleh dijalankan');
+    await assert.rejects(update(f.p, { confirmed: true, git: 'fixture-git', execute }), error => {
+      assert.match(error.message, /sumber hilang\/tidak tercatat/);
+      assert.match(error.message, /Clone repo atau download ZIP release/);
+      assert.match(error.message, /jalankan setup dari folder itu/);
+      return true;
+    });
+    assert.deepEqual(await snapshot(f.p.root), before);
+  }
+});
+test('sumber ada tanpa .git ditolak sebagai ZIP sebelum Git/prompt dan runtime tetap utuh', async t => {
+  const f = await fixture(t); const source = path.join(f.dir, 'archive source'); await fs.mkdir(source);
+  await writeState(f.p, { ...await readState(f.p), sourceRoot: source });
+  const before = await snapshot(f.p.root);
+  const execute = () => assert.fail('Git tidak boleh dijalankan');
+  const message = 'Instalasi ZIP/arsip tidak bisa update otomatis. Download release baru dari GitHub Releases: https://github.com/Etherveo/cdx-warping/releases, ekstrak, lalu jalankan setup lagi dari folder baru. Akun, config, sesi, dan akun aktif dipertahankan jika memakai runtime yang sama dan menolak penggantian config; di Windows setujui adopsi instalasi.';
+  await assert.rejects(checkUpdate(f.p, { git: null, execute }), { message });
+  await assert.rejects(update(f.p, { confirmed: true, git: 'fixture-git', execute }), { message });
+  const result = await cli(['update'], f.env);
+  assert.equal(result.code, 1); assert.ok(result.stderr.includes(message));
+  assert.deepEqual(await snapshot(f.p.root), before);
 });
 test('pull gagal tidak mengubah app/data/state', async t => {
   const f = await fixture(t); const before = await snapshot(f.p.root);

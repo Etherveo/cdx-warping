@@ -6,23 +6,39 @@ Di cdx, **akun** berarti nama lokal untuk sebuah key, misalnya `sailox` atau `ke
 
 Setup menyimpan aplikasi, key, config, dan sesi di `~/.cdx` pada Linux/macOS atau `%USERPROFILE%\.cdx` pada Windows. Codex yang dibuka lewat cdx memakai home terpisah, yaitu `.cdx/home`. Pada instalasi baru, config dan sesi Codex utama di `~/.codex` tidak diubah. Di Linux, wizard dapat menawarkan **penyalinan** data lama; kamu boleh menolaknya.
 
-Folder hasil **clone repo** adalah sumber setup dan update. Hasil **setup** adalah salinan aplikasi di `.cdx/app` dan launcher di `.cdx/bin`. Setelah PATH siap, kamu bisa menjalankan `cdx` dari folder proyek mana pun. Simpan clone jika ingin memakai `cdx update` nanti.
+Folder hasil **clone repo** atau **ekstrak release** adalah sumber setup. Hasil **setup** adalah salinan aplikasi di `.cdx/app` dan launcher di `.cdx/bin`. Setelah PATH siap, kamu bisa menjalankan `cdx` dari folder proyek mana pun. Simpan clone jika ingin memakai `cdx update` nanti; instalasi ZIP/arsip diperbarui dengan download release baru dan setup ulang.
 
 ## Sebelum mulai
 
 Siapkan:
 
-- **Git** untuk clone repo dan update.
+- **Git** hanya jika memilih clone repo dan `cdx update`. Jalur download release di bawah tidak memerlukan Git.
 - **Node.js versi 20 atau lebih baru**. Sertakan **npm** jika wizard perlu memasang Codex CLI. cdx tidak memasang Node.js.
 - **Terminal interaktif**: PowerShell pada Windows, atau terminal bash/zsh/fish pada Linux/macOS.
 - **API key Xingchi** yang siap dimasukkan saat diminta. Jangan tempelkan key ke chat, repo, argumen command, atau file contoh.
-- Koneksi internet untuk clone, pemasangan Codex melalui npm bila diperlukan, dan penggunaan API.
+- Koneksi internet untuk clone/download release, pemasangan Codex melalui npm bila diperlukan, dan penggunaan API.
 
-Kamu bisa memeriksa alat dengan `git --version`, `node --version`, dan `npm --version`. Jika belum dikenali, pasang alat tersebut lalu buka terminal baru sebelum melanjutkan. cdx sendiri tidak memerlukan `npm install` di folder repo atau langkah build.
+Periksa `node --version` dan `npm --version`, serta `git --version` jika memilih clone. Jika alat yang diperlukan belum dikenali, pasang lalu buka terminal baru sebelum melanjutkan. cdx sendiri tidak memerlukan `npm install` di folder sumber atau langkah build.
 
 ## Mulai setup
 
-Pilih blok sesuai sistemmu. Command berikut melakukan clone, masuk ke folder clone, lalu membuka wizard. Jika repo sudah di-clone, masuk ke folder itu dan jalankan baris setup saja.
+Pilih jalur tanpa Git di bawah atau blok clone sesuai sistemmu. Blok clone melakukan clone, masuk ke folder clone, lalu membuka wizard. Jika repo sudah di-clone, masuk ke folder itu dan jalankan baris setup saja.
+
+### Tanpa Git: download release
+
+1. Buka [GitHub Releases](https://github.com/Etherveo/cdx-warping/releases). Download asset **`cdx-warping-v<versi>.zip` untuk Windows** atau **`cdx-warping-v<versi>.tar.gz` untuk Linux/macOS**, misalnya versi `0.1.0`. Gunakan asset tersebut agar isi sesuai panduan ini.
+2. Ekstrak arsip, lalu buka terminal di folder hasil ekstrak **`cdx-warping-<versi>`** yang berisi `cdx`, `cdx.cmd`, `src/`, dan `README.md`. Git tidak diperlukan; **Node.js >=20 tetap wajib**.
+3. Jalankan setup sesuai OS dengan command yang sama seperti jalur clone:
+
+| Sistem | Command dari folder hasil ekstrak |
+| --- | --- |
+| Windows (PowerShell) | `.\cdx.cmd setup` |
+| Linux | `./cdx setup` |
+| macOS | `./cdx setup` |
+
+ZIP juga bisa dipakai di Linux/macOS. Beberapa aplikasi pengekstrak ZIP tidak mempertahankan izin executable; jika `./cdx setup` ditolak dengan `Permission denied`, jalankan `chmod +x ./cdx` lalu ulangi. Asset tar.gz mempertahankan izin executable launcher `cdx`.
+
+Lanjutkan ke [cara menjawab wizard](#menjawab-wizard-langkah-demi-langkah). **Instalasi ZIP/arsip tidak bisa update otomatis**: `cdx update` akan menolak dan menampilkan petunjuk. Untuk memperbarui, download release baru dari halaman yang sama, ekstrak ke folder baru, buka terminal di sana, lalu jalankan setup lagi. Akun, config, sesi, dan akun aktif dipertahankan jika memakai runtime yang sama dan menjawab **Enter/`N`** saat ditanya mengganti config. Di Windows, setujui adopsi instalasi dengan **`y` lalu Enter** agar setup berlanjut.
 
 ### Windows — PowerShell
 
@@ -148,7 +164,7 @@ Pada instalasi baru, akun pertama otomatis menjadi akun aktif dan muncul pesan `
 Pilih nama akun aktif (lihat akun yang sudah diadopsi):
 ```
 
-Ketik **nama akun yang sudah tersimpan**, misalnya `sailox`, lalu Enter. Tidak ada default; Enter kosong tidak memilih akun. Penulisan nama harus sama dengan akun yang tersedia. Jika belum tahu namanya, batalkan dengan Ctrl+C, jalankan `./cdx list` (Linux/macOS) atau `.\cdx.cmd list` (PowerShell) dari clone, lalu ulangi setup.
+Ketik **nama akun yang sudah tersimpan**, misalnya `sailox`, lalu Enter. Tidak ada default; Enter kosong tidak memilih akun. Penulisan nama harus sama dengan akun yang tersedia. Jika belum tahu namanya, batalkan dengan Ctrl+C, jalankan `./cdx list` (Linux/macOS) atau `.\cdx.cmd list` (PowerShell) dari folder clone/hasil ekstrak, lalu ulangi setup.
 
 Langkah ini dilewati jika akun pertama baru dibuat dan sudah aktif, atau akun aktif sudah ditetapkan sebelumnya.
 
@@ -293,9 +309,9 @@ cdx --account kerja --effort high
 
 | Gejala | Langkah pertama |
 | --- | --- |
-| `cdx` tidak dikenali | Tutup/buka terminal baru. Dari clone, ulangi `.\cdx.cmd setup` (PowerShell) atau `./cdx setup` (Linux/macOS), lalu jawab **`y` dan Enter** pada pertanyaan PATH. |
+| `cdx` tidak dikenali | Tutup/buka terminal baru. Dari folder clone/hasil ekstrak, ulangi `.\cdx.cmd setup` (PowerShell) atau `./cdx setup` (Linux/macOS), lalu jawab **`y` dan Enter** pada pertanyaan PATH. |
 | Node belum ada/versi lama | Pasang Node.js >=20, termasuk npm bila diperlukan, lalu buka terminal baru. |
-| Codex belum ditemukan / tadi hanya menekan Enter saat diminta memasang | Ulangi setup dari clone dan jawab **`y` dan Enter** pada `Pasang Codex melalui npm sekarang? [y/N]:`. |
+| Codex belum ditemukan / tadi hanya menekan Enter saat diminta memasang | Ulangi setup dari folder clone/hasil ekstrak dan jawab **`y` dan Enter** pada `Pasang Codex melalui npm sekarang? [y/N]:`. |
 | Salah Enter pada konfirmasi PATH | Ulangi setup dan jawab **`y` dan Enter** pada pertanyaan PATH. Di Windows, setujui adopsi runtime agar setup berlanjut. |
 | Config sudah ada saat mengulang setup | Pilih Enter/`N` untuk mempertahankannya. Pilih `y` hanya jika ingin template baru beserta cadangan. |
 | Key tidak terlihat saat diketik/ditempel | Normal: input disembunyikan. Masukkan key sendiri lalu tekan Enter. |
@@ -323,7 +339,7 @@ Lokasi default (di Windows, ganti `~/.cdx` dengan `%USERPROFILE%\.cdx`):
   home/                # config.toml dan data/sesi Codex
   accounts/            # satu file key lokal per nama akun
   active-account       # nama akun default
-  state.json           # versi, lokasi clone, dan catatan PATH
+  state.json           # versi, lokasi sumber setup, dan catatan PATH
 ```
 
 Key disimpan dalam file lokal di `accounts/`, **bukan dienkripsi**. cdx membatasi izin file menjadi `0600` pada POSIX dan mencoba membatasi ACL Windows ke pengguna saat ini. Jika pembatasan ACL gagal, ikuti peringatan dan periksa Properties > Security. Doctor tidak membuktikan ACL Windows efektif.
@@ -332,7 +348,7 @@ Saat membuka Codex, cdx memuat key akun terpilih ke environment proses Codex. Da
 
 | Perintah | Yang dilakukan |
 | --- | --- |
-| `cdx update` | Memeriksa clone sumber yang dicatat saat setup; clone harus ada dan bersih. Setelah konfirmasi, menjalankan `git pull --ff-only` lalu menyalin app. Config, akun, sesi, dan launcher dipertahankan. |
+| `cdx update` | Untuk jalur Git: memeriksa clone sumber yang dicatat saat setup; clone harus ada dan bersih. Setelah konfirmasi, menjalankan `git pull --ff-only` lalu menyalin app. Config, akun, sesi, dan launcher dipertahankan. Instalasi ZIP/arsip ditolak dengan petunjuk download release baru dan setup ulang. |
 | `cdx remove kerja` | Meminta konfirmasi menghapus satu akun lokal. Akun aktif memerlukan pengganti terdaftar; akun aktif terakhir dipertahankan. |
 | `cdx uninstall` | Meminta konfirmasi melepas app/bin/PATH. Akun, config, sesi, dan state disimpan secara default. |
 

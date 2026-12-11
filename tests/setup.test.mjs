@@ -4,8 +4,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fixture, scriptedUI, repo, snapshot } from './support/helpers.mjs';
 import { setup, migrateLegacy, detectLegacy, renderConfig } from '../src/setup.mjs';
-import { currentAccount, listAccounts, saveAccount, loadKey } from '../src/accounts.mjs';
-import { readState } from '../src/files.mjs';
+import { currentAccount, listAccounts, saveAccount, loadKey, useAccount } from '../src/accounts.mjs';
+import { readState, exists } from '../src/files.mjs';
 
 test('wizard temp lengkap: model, effort, key tersembunyi injectable, PATH dan pemeriksaan', async t => {
   const f = await fixture(t, { initialized: false });
@@ -40,6 +40,39 @@ test('config existing dipertahankan; penggantian eksplisit menyimpan cadangan', 
   const backups = (await fs.readdir(f.p.home)).filter(n => n.startsWith('config.toml.backup-'));
   assert.equal(backups.length, 1); assert.equal(await fs.readFile(path.join(f.p.home, backups[0]), 'utf8'), '# config milik pengguna\n');
 });
+for (const platform of ['linux', 'darwin', 'win32']) {
+  test(`setup ulang dari arsip baru mempertahankan akun/config/sesi/akun aktif (${platform})`, async t => {
+    const f = await fixture(t, { initialized: false });
+    const sources = [path.join(f.dir, 'archive first'), path.join(f.dir, 'archive new')];
+    for (const source of sources) {
+      await fs.mkdir(source);
+      for (const name of ['cdx', 'cdx.cmd', 'cdx.ps1', 'src', 'templates', 'package.json']) {
+        await fs.cp(path.join(repo, name), path.join(source, name), { recursive: true });
+      }
+      assert.equal(await exists(path.join(source, '.git')), false);
+    }
+    const options = { platform, env: f.env, discover: () => f.binary, inspect: async () => {} };
+    await setup(f.p, scriptedUI({ answers: ['custom-model', 'high', 'first'], confirms: [false] }), { ...options, source: sources[0] });
+    assert.equal((await readState(f.p)).sourceRoot, sources[0]);
+    await saveAccount(f.p, 'second', 'fixture-second-key'); await useAccount(f.p, 'second');
+    await fs.appendFile(f.p.config, '\n# config milik pengguna, tetap dipertahankan\n');
+    await fs.mkdir(path.join(f.p.home, 'sessions', 'nested'), { recursive: true });
+    await fs.writeFile(path.join(f.p.home, 'sessions', 'nested', 'session.jsonl'), 'fixture session\n');
+    const before = { accounts: await snapshot(f.p.accounts), home: await snapshot(f.p.home), active: await fs.readFile(f.p.active, 'utf8') };
+    await fs.writeFile(path.join(sources[1], 'src', 'archive-new.mjs'), 'export const archiveFixture = 2;\n');
+    const ui = scriptedUI({ confirms: platform === 'win32' ? [true, false, false] : [false, false], secrets: [] });
+    await setup(f.p, ui, { ...options, source: sources[1] });
+    assert.ok(ui.questions.some(q => q.includes('Config sudah ada. Ganti')));
+    assert.equal(ui.questions.some(q => q.includes('Adopsi')), platform === 'win32');
+    assert.ok(!ui.questions.some(q => /API key|Model \[|Effort \[|Pilih nama akun aktif/.test(q)));
+    assert.deepEqual(await snapshot(f.p.accounts), before.accounts);
+    assert.deepEqual(await snapshot(f.p.home), before.home);
+    assert.equal(await fs.readFile(f.p.active, 'utf8'), before.active);
+    assert.equal(await currentAccount(f.p), 'second'); assert.deepEqual(await listAccounts(f.p), ['first', 'second']);
+    assert.equal((await readState(f.p)).sourceRoot, sources[1]);
+    assert.ok(await exists(path.join(f.p.app, 'src', 'archive-new.mjs')));
+  });
+}
 test('migrasi Linux menyalin akun/config/sesi, tidak menghapus dan tidak menimpa', async t => {
   const f = await fixture(t, { initialized: false });
   const base = path.join(f.home, '.config', 'codex'), oldHome = path.join(f.home, '.codex');

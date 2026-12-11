@@ -2,7 +2,9 @@
 
 Untuk mulai dengan wizard, ikuti [README: mulai setup](../README.md#mulai-setup) dan [cara menjawab setiap pertanyaan](../README.md#menjawab-wizard-langkah-demi-langkah). Panduan ini menyediakan jalur manual jika kamu ingin mengerjakan pemasangan Codex, login, dan PATH secara terpisah.
 
-Semua command pemasangan di bawah dijalankan **dari folder clone repo**. Siapkan Git, Node.js >=20, npm bila perlu memasang Codex, terminal interaktif, dan API key Xingchi. Jangan menulis key di command atau file contoh.
+Semua command pemasangan di bawah dijalankan **dari folder clone repo atau hasil ekstrak release**. Siapkan Node.js >=20, npm bila perlu memasang Codex, terminal interaktif, dan API key Xingchi. Jangan menulis key di command atau file contoh.
+
+Untuk memasang tanpa Git, download asset dari [GitHub Releases](https://github.com/Etherveo/cdx-warping/releases): **ZIP untuk Windows** atau **tar.gz untuk Linux/macOS**. Ekstrak, lalu buka terminal di folder `cdx-warping-<versi>` hasil ekstrak sebelum menjalankan command setup di bawah. Node.js >=20 tetap wajib. Git hanya diperlukan jika memilih clone dan `cdx update`. ZIP juga bisa dipakai di Linux/macOS; jika izin executable hilang saat diekstrak, jalankan `chmod +x ./cdx` sebelum setup. tar.gz mempertahankan izin executable launcher. Lihat [langkah download di README](../README.md#tanpa-git-download-release).
 
 ## Pilihan yang disarankan: wizard
 
@@ -56,9 +58,9 @@ Kamu sudah bisa memakai launcher dengan path lengkap dari folder proyek mana pun
 "$HOME/.cdx/bin/cdx"
 ```
 
-Tanpa penambahan PATH, doctor akan menandai pemeriksaan PATH dengan `[PERIKSA]`. Jika ingin cukup mengetik `cdx`, cara termudah adalah menjalankan ulang `./cdx setup` dari clone dan menyetujui PATH; pertahankan config saat ditanya.
+Tanpa penambahan PATH, doctor akan menandai pemeriksaan PATH dengan `[PERIKSA]`. Jika ingin cukup mengetik `cdx`, cara termudah adalah menjalankan ulang `./cdx setup` dari folder clone/hasil ekstrak dan menyetujui PATH; pertahankan config saat ditanya.
 
-**Alternatif manual lanjutan:** saat ini tidak ada command publik khusus untuk memasang PATH saja. Langkah berikut memanggil fungsi internal Node dari clone. Pilih **hanya satu** sesuai shell yang kamu pakai; jangan jalankan ketiganya. Fungsi ini mencatat profile untuk uninstall dan memasang blok PATH tanpa duplikasi.
+**Alternatif manual lanjutan:** saat ini tidak ada command publik khusus untuk memasang PATH saja. Langkah berikut memanggil fungsi internal Node dari folder clone/hasil ekstrak. Pilih **hanya satu** sesuai shell yang kamu pakai; jangan jalankan ketiganya. Fungsi ini mencatat profile untuk uninstall dan memasang blok PATH tanpa duplikasi.
 
 Bash:
 
@@ -94,6 +96,8 @@ Baca petunjuk setiap `[PERIKSA]`. Setelah beres, masuk ke folder proyek lalu jal
 
 Akun/config/sesi berada di `~/.cdx`, dengan config dan sesi bersama dalam `~/.cdx/home`. File key baru diberi mode `0600`; jangan bagikan file akun atau cadangan runtime. `--account` memilih key hanya untuk proses itu, sedangkan `cdx use nama` mengganti default proses baru.
 
-`cdx update` memerlukan clone sumber yang bersih dan konfirmasi sebelum `git pull --ff-only`; hanya app diperbarui. `cdx uninstall` meminta konfirmasi pelepasan app/bin/PATH dan secara default menyimpan data. Penghapusan data adalah pilihan terpisah dengan teks `HAPUS DATA`. Detail ada di [perawatan](../README.md#data-keamanan-dan-perawatan).
+**Instalasi ZIP/arsip tidak bisa update otomatis** dan `cdx update` akan menolak. Download release baru dari [GitHub Releases](https://github.com/Etherveo/cdx-warping/releases), ekstrak ke folder baru, lalu jalankan setup lagi dari sana dengan command yang sama. Gunakan runtime yang sama dan tolak penggantian config agar akun, config, sesi, dan akun aktif dipertahankan. Di Windows, setujui adopsi instalasi agar setup berlanjut.
+
+Untuk jalur Git, `cdx update` memerlukan clone sumber yang bersih dan konfirmasi sebelum `git pull --ff-only`; hanya app diperbarui. `cdx uninstall` meminta konfirmasi pelepasan app/bin/PATH dan secara default menyimpan data. Penghapusan data adalah pilihan terpisah dengan teks `HAPUS DATA`. Detail ada di [perawatan](../README.md#data-keamanan-dan-perawatan).
 
 Untuk konfigurasi lanjutan, `CDX_ROOT` memilih runtime khusus dan `CDX_CODEX_BIN` memilih binary Codex asli. Gunakan path absolut dan direktori nyata, bukan symlink; jangan arahkan runtime ke home atau root filesystem. Contoh di manual ini mengasumsikan lokasi default dan tidak mengaktifkan override tersebut.

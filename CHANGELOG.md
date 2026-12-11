@@ -7,4 +7,6 @@
 - Wizard setup/init, mode manual, PATH idempotent, adopsi Windows serta penyalinan data Linux opsional.
 - `history` sebagai alias `resume`; help wrapper dan pemisah `--`; versi wrapper serta versi asli.
 - Doctor read-only, lokasi/buka config, update app via clone bersih, remove akun, uninstall yang mempertahankan data secara default.
-- Tes temp tanpa jaringan dan workflow CI tiga OS. Verifikasi live Windows/macOS masih menunggu hasil CI/mesin asli.
+- Asset release ZIP dan tar.gz tanpa Git, checksum SHA256SUMS, serta workflow tag `v*` yang memeriksa versi, tes, dan secret scan sebelum menerbitkan release.
+- Instalasi ZIP/arsip menolak `cdx update` dengan petunjuk download release baru dan setup ulang. Tes setup dari dua folder arsip membuktikan akun, config yang tidak diganti, sesi, dan akun aktif tetap utuh pada runtime yang sama.
+- CI Ubuntu, Windows, dan macOS pada Node 20 dan 24 lulus. Windows/macOS belum diuji pada perangkat asli; API Xingchi sungguhan belum diuji. Tes lokal memakai home/runtime sementara dan Codex palsu.

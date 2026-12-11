@@ -1,0 +1,58 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Cocokkan tag dengan versi package.json
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const { version } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version) || process.env.RELEASE_TAG !== `v${version}`) {
+            console.error('Tag harus sama persis dengan v<versi package.json>.');
+            process.exit(1);
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
+          NODE
+      - name: Tes lengkap
+        run: node --test
+      - name: Secret scan
+        run: node scripts/secret-scan.mjs
+      - name: Buat arsip dan checksum
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir dist
+          git archive --format=zip --prefix="cdx-warping-${RELEASE_VERSION}/" --output="dist/cdx-warping-v${RELEASE_VERSION}.zip" HEAD
+          git archive --format=tar.gz --prefix="cdx-warping-${RELEASE_VERSION}/" --output="dist/cdx-warping-v${RELEASE_VERSION}.tar.gz" HEAD
+          cd dist
+          sha256sum "cdx-warping-v${RELEASE_VERSION}.zip" "cdx-warping-v${RELEASE_VERSION}.tar.gz" > SHA256SUMS
+      - name: Terbitkan release baru (tolak jika sudah ada)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            echo 'Release untuk tag ini sudah ada; tidak akan ditimpa.' >&2
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" --notes-file .github/RELEASE-NOTES.md \
+            "dist/cdx-warping-v${RELEASE_VERSION}.zip" \
+            "dist/cdx-warping-v${RELEASE_VERSION}.tar.gz" \
+            dist/SHA256SUMS

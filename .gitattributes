@@ -1,0 +1,13 @@
+# Arsip release hanya memuat sumber dan panduan yang diperlukan pengguna.
+# Pola berakar ini menyaring entri tingkat atas; isi folder yang diizinkan ikut.
+/* export-ignore
+/cdx -export-ignore
+/cdx.cmd -export-ignore
+/cdx.ps1 -export-ignore
+/src -export-ignore
+/templates -export-ignore
+/docs -export-ignore
+/README.md -export-ignore
+/LICENSE -export-ignore
+/package.json -export-ignore
+/CHANGELOG.md -export-ignore

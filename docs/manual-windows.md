@@ -2,7 +2,9 @@
 
 Untuk mulai dengan wizard, ikuti [README: mulai setup](../README.md#mulai-setup) dan [cara menjawab setiap pertanyaan](../README.md#menjawab-wizard-langkah-demi-langkah). Jalur manual di bawah memakai PowerShell dan User PATH; perubahan Machine PATH tidak diperlukan.
 
-Siapkan Git, Node.js >=20, npm bila perlu memasang Codex, terminal interaktif, serta API key Xingchi. Semua command pemasangan di bawah dijalankan **dari folder clone repo**. Jangan menulis key ke argumen command atau file contoh.
+Siapkan Node.js >=20, npm bila perlu memasang Codex, terminal interaktif, serta API key Xingchi. Semua command pemasangan di bawah dijalankan **dari folder clone repo atau hasil ekstrak release**. Jangan menulis key ke argumen command atau file contoh.
+
+Untuk memasang tanpa Git, download asset dari [GitHub Releases](https://github.com/Etherveo/cdx-warping/releases): **ZIP untuk Windows** atau **tar.gz untuk Linux/macOS**. Ekstrak, lalu buka terminal di folder `cdx-warping-<versi>` hasil ekstrak sebelum menjalankan command setup di bawah. Node.js >=20 tetap wajib. Git hanya diperlukan jika memilih clone dan `cdx update`. ZIP juga bisa dipakai di Linux/macOS; jika izin executable hilang saat diekstrak, jalankan `chmod +x ./cdx` sebelum setup. tar.gz mempertahankan izin executable launcher. Lihat [langkah download di README](../README.md#tanpa-git-download-release).
 
 ## Pilihan yang disarankan: wizard
 
@@ -58,7 +60,7 @@ $parts = @($userPath -split ';' | Where-Object { $_ -and $_.Trim('"').Replace('/
 [Environment]::SetEnvironmentVariable('Path', (($parts + $cdxBin) -join ';'), 'User')
 ```
 
-Alternatifnya, ulangi `.\cdx.cmd setup` dari clone, setujui adopsi, pertahankan config, dan setujui penambahan PATH. Perubahan ini tidak mengubah PATH terminal yang sedang terbuka.
+Alternatifnya, ulangi `.\cdx.cmd setup` dari folder clone/hasil ekstrak, setujui adopsi, pertahankan config, dan setujui penambahan PATH. Perubahan ini tidak mengubah PATH terminal yang sedang terbuka.
 
 ### 5. Buka terminal baru dan periksa
 
@@ -92,7 +94,9 @@ Untuk penggunaan lanjutan:
 
 ## Perawatan dan uninstall
 
-`cdx update` memerlukan clone sumber yang ada dan bersih. Setelah konfirmasi, update menjalankan `git pull --ff-only` lalu mengganti app saja; config, akun, sesi, dan launcher dipertahankan. Codex asli diperbarui terpisah melalui npm.
+**Instalasi ZIP/arsip tidak bisa update otomatis** dan `cdx update` akan menolak. Download release baru dari [GitHub Releases](https://github.com/Etherveo/cdx-warping/releases), ekstrak ke folder baru, lalu jalankan setup lagi dari sana dengan command yang sama. Gunakan runtime yang sama dan tolak penggantian config agar akun, config, sesi, dan akun aktif dipertahankan. Di Windows, setujui adopsi instalasi agar setup berlanjut.
+
+Untuk jalur Git, `cdx update` memerlukan clone sumber yang ada dan bersih. Setelah konfirmasi, update menjalankan `git pull --ff-only` lalu mengganti app saja; config, akun, sesi, dan launcher dipertahankan. Codex asli diperbarui terpisah melalui npm.
 
 `cdx uninstall` meminta konfirmasi pelepasan app/bin/User PATH. Data disimpan kecuali kamu menyetujui penghapusan akun/config/sesi dan mengetik persis `HAPUS DATA`. Teks yang berbeda membatalkan seluruh uninstall. Instalasi Codex global dan clone sumber tidak dihapus.
 
