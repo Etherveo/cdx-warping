@@ -1,72 +1,110 @@
-# Manual Windows
+# Pemasangan Windows
 
-Windows memakai Node.js >=20 dan core yang sama dengan Linux/macOS. `cdx.cmd` dapat dipanggil dari CMD atau PowerShell. `cdx.ps1` adalah alternatif langsung PowerShell, tunduk pada execution policy lokal. Implementasi ini belum diuji live pada mesin Windows oleh pengerjaan Linux ini; tes integrasi launcher/batch tersedia di CI Windows.
+Untuk mulai dengan wizard, ikuti [README: mulai setup](../README.md#mulai-setup) dan [cara menjawab setiap pertanyaan](../README.md#menjawab-wizard-langkah-demi-langkah). Jalur manual di bawah memakai PowerShell dan User PATH; perubahan Machine PATH tidak diperlukan.
 
-Dari root clone di PowerShell:
+Siapkan Git, Node.js >=20, npm bila perlu memasang Codex, terminal interaktif, serta API key Xingchi. Semua command pemasangan di bawah dijalankan **dari folder clone repo**. Jangan menulis key ke argumen command atau file contoh.
+
+## Pilihan yang disarankan: wizard
 
 ```powershell
-node --version
 .\cdx.cmd setup
 ```
 
-Jika Node tidak ditemukan, pasang Node terlebih dahulu lalu buka terminal baru. Wizard menawarkan `npm install -g @openai/codex` hanya setelah konfirmasi. Runtime default `%USERPROFILE%\.cdx`, User PATH tanpa admin, akun melalui input tersembunyi. Instalasi `.cdx` lama dapat diadopsi setelah konfirmasi; akun/config/sesi tetap di tempatnya. App dan launcher diperbarui. Config existing hanya diganti bila dipilih secara eksplisit, dengan cadangan.
+Pada `[y/N]`, ketik **`y` lalu Enter** untuk menyetujui. Enter saja atau `N` berarti tidak. Untuk instalasi baru, setujui pemasangan Codex bila ditawarkan dan penambahan PATH. Ketika config dibuat/diganti, model lalu effort ditanyakan sebelum akun; Enter memakai `gpt-6.1-sol` dan `medium`.
 
-Cara manual, dari root clone:
+Runtime default adalah `%USERPROFILE%\.cdx`. Jika folder `accounts` atau `home` sudah ada di runtime, wizard menawarkan adopsi. Setujui dengan `y` untuk melanjutkan, termasuk saat mengulang setup; menolak adopsi membatalkan setup. App/launcher diperbarui, data lama dipakai di tempat. Config yang sudah ada hanya diganti jika kamu menyetujuinya pada pertanyaan terpisah, dengan cadangan terlebih dahulu.
+
+## Jalur manual
+
+### 1. Periksa Node dan sediakan Codex
 
 ```powershell
 node --version
+codex --version
+```
+
+Node harus versi 20 atau lebih baru. Jika belum dikenali, pasang Node beserta npm dan buka PowerShell baru. Jika Codex belum ditemukan, jalankan:
+
+```powershell
 npm install -g @openai/codex
+```
+
+Lewati pemasangan jika Codex sudah ada. Pastikan `codex --version` dapat dijalankan sebelum melanjutkan.
+
+### 2. Siapkan aplikasi cdx
+
+```powershell
 .\cdx.cmd setup --manual
-$cdxBin = Join-Path $env:USERPROFILE '.cdx\bin'
-$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-$parts = @($userPath -split ';' | Where-Object { $_ -and $_.Trim('"').TrimEnd('\') -ine $cdxBin.TrimEnd('\') })
-[Environment]::SetEnvironmentVariable('Path', (($parts + $cdxBin) -join ';'), 'User')
+```
+
+Mode ini menyalin app/launcher ke `%USERPROFILE%\.cdx`, menyiapkan folder/state, dan membuat config dari template jika belum ada. Default model `gpt-6.1-sol`, effort `medium`; config yang sudah ada dipertahankan. Tidak ada pemasangan Codex, pertanyaan adopsi/model/effort/key, perubahan PATH, atau doctor otomatis.
+
+### 3. Simpan key lewat prompt tersembunyi
+
+```powershell
 & "$env:USERPROFILE\.cdx\bin\cdx.cmd" login sailox
 ```
 
-Command PATH membuang duplikat folder cdx secara case-insensitive lalu menambah satu entri. Tidak mengubah Machine PATH. Mode manual hanya membuat app/bin/home/accounts, state, dan config baru bila belum ada; tidak memigrasikan data atau memasang Codex. Jika Codex sudah terpasang, lewati command npm.
+Masukkan key sendiri pada `API key Xingchi (input tersembunyi): `, lalu Enter. Karakter maupun tanda bintang tidak tampil; itu normal. Pada instalasi baru, akun pertama otomatis aktif. Mengganti key pada nama yang sudah ada perlu persetujuan; jika sudah ada akun aktif, login menanyakan apakah akun yang disimpan ingin dijadikan aktif. Lihat [aturan login](../README.md#akun-dan-dua-terminal).
 
-Buka terminal baru:
+### 4. Tambahkan folder bin ke User PATH bila diinginkan
 
-```powershell
-cdx doctor
-cdx history
-cdx history --all
-cdx history --last
-cdx login akun-kedua
-cdx --account sailox --effort high
-# Terminal kedua:
-cdx --account akun-kedua --effort=max
-cdx list
-cdx current
-cdx use sailox
-cdx config
-cdx config --open
-cdx -- --help
-cdx version
-```
-
-Jika PowerShell memilih `.ps1` yang terhalang execution policy, ketik `cdx.cmd` secara eksplisit. Tidak perlu menurunkan execution policy global. Saat memanggil path dengan spasi dari PowerShell, gunakan operator `&`, misalnya `& 'C:\folder clone\cdx.cmd' history`.
-
-Codex dicari pada PATH (per direktori: `.exe`, `.cmd`, `.bat`). `CDX_CODEX_BIN` dapat menunjuk path absolut binary asli. Core `.cmd/.bat` dijalankan dengan quoting CMD, bukan `shell: true` pada string input pengguna. Argumen spasi/kutip/metacharacter umum diuji. Batch menolak `%`, `!`, newline, NUL; path batch juga menolak karakter ekspansi/kontrol yang berbahaya. Untuk argumen itu gunakan executable Codex asli melalui override. Sintaks CMD/PowerShell dapat mengubah input sebelum sampai ke Node; pada Windows PowerShell 5.1 kutip literal paling rumit memiliki keterbatasan native argument passing. PowerShell modern/core Node langsung membantu menghindari lapis launcher; core masih memerlukan aturan batch jika binary Codex adalah shim `.cmd`.
-
-Akun disimpan atomik. cdx mencoba membatasi ACL folder accounts/file menggunakan SID pengguna saat ini dan `icacls`, tanpa admin. Jika gagal, tampilkan petunjuk umum dan periksa Properties > Security secara manual. `doctor` memeriksa file biasa tetapi tidak membuktikan ACL efektif. Tidak ada key di log/daftar, bahkan sebagian. Windows tidak menyediakan semantik sinyal POSIX penuh; forwarding mengikuti kemampuan Node/Windows.
-
-```powershell
-cdx update
-cdx remove akun-kedua
-cdx uninstall
-```
-
-Update menolak clone hilang/kotor, meminta konfirmasi, menjalankan pull `--ff-only`, lalu mengganti app saja. Config/akun/sesi/launcher tetap ada. Uninstall default hanya app/bin/User PATH; pilihan data memerlukan konfirmasi kedua dan teks `HAPUS DATA`.
-
-Node biasanya tidak mengunci source JS setelah dibaca. Jika proses lain/antivirus mengunci app/bin, uninstall berhenti dengan petunjuk untuk menutup proses lain dan menghapus hanya folder app/bin di runtime tersebut. Tidak menjadwalkan tugas hapus, tidak menjalankan background script, dan tidak menyentuh instalasi Codex global. Untuk melepas entri User PATH secara manual:
+Kamu bisa terus memakai launcher dengan path lengkap. Untuk cukup mengetik `cdx`, jalankan command PowerShell berikut. Command ini mempertahankan entri PATH lain, membuang duplikat lokasi bin cdx, lalu menambahkan satu entri pada **User PATH**:
 
 ```powershell
 $cdxBin = Join-Path $env:USERPROFILE '.cdx\bin'
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-$parts = @($userPath -split ';' | Where-Object { $_ -and $_.Trim('"').TrimEnd('\') -ine $cdxBin.TrimEnd('\') })
+$parts = @($userPath -split ';' | Where-Object { $_ -and $_.Trim('"').Replace('/', '\').TrimEnd('\') -ine $cdxBin.Replace('/', '\').TrimEnd('\') })
+[Environment]::SetEnvironmentVariable('Path', (($parts + $cdxBin) -join ';'), 'User')
+```
+
+Alternatifnya, ulangi `.\cdx.cmd setup` dari clone, setujui adopsi, pertahankan config, dan setujui penambahan PATH. Perubahan ini tidak mengubah PATH terminal yang sedang terbuka.
+
+### 5. Buka terminal baru dan periksa
+
+Tutup terminal, buka PowerShell baru, lalu jalankan:
+
+```powershell
+cdx doctor
+```
+
+Jika belum menambah PATH, gunakan:
+
+```powershell
+& "$env:USERPROFILE\.cdx\bin\cdx.cmd" doctor
+```
+
+Dalam keadaan itu, `[PERIKSA]` pada PATH memang perlu diselesaikan jika ingin memakai command singkat. Perbaiki pemeriksaan lain sesuai petunjuk. Setelah siap, masuk ke folder proyek lalu jalankan `cdx` untuk sesi baru atau `cdx history` untuk melanjutkan sesi. Lihat [perintah sehari-hari](../README.md#perintah-sehari-hari).
+
+## PowerShell, izin akun, dan argumen lanjutan
+
+Jika execution policy memblokir `cdx.ps1`, gunakan **`cdx.cmd`** secara eksplisit, misalnya `cdx.cmd doctor`. Tidak perlu menurunkan execution policy global. Launcher `.cmd` juga bisa dipanggil dari CMD. Ketika memanggil path berisi spasi di PowerShell, gunakan operator `&`, misalnya `& 'C:\folder clone\cdx.cmd' help`.
+
+Saat menyimpan akun, cdx mencoba membatasi ACL folder/file akun ke SID pengguna saat ini melalui `icacls`. Jika gagal, periksa Properties > Security pada folder `accounts` dan tiap file akun. Key disimpan sebagai teks lokal, bukan dienkripsi. Doctor memeriksa file akun biasa tetapi tidak membuktikan ACL efektif.
+
+Untuk penggunaan lanjutan:
+
+- Codex dicari di PATH; di setiap direktori, urutannya `.exe`, `.cmd`, lalu `.bat`. `CDX_CODEX_BIN` dapat memilih path absolut binary Codex asli; jangan menunjuk launcher cdx.
+- Saat binary Codex berupa `.cmd`/`.bat`, argumen `%`, `!`, newline, dan NUL ditolak. Path batch juga memiliki pembatasan karakter. Untuk kebutuhan tersebut gunakan binary `.exe` asli bila tersedia.
+- CMD/PowerShell dapat mengubah kutip sebelum argumen mencapai Node. PowerShell modern atau pemanggilan core Node langsung dapat membantu untuk kutip kompleks, tetapi aturan batch tetap berlaku jika Codex yang dipanggil adalah shim `.cmd`.
+- Penerusan sinyal mengikuti kemampuan Node/Windows; Windows tidak menyediakan semantik sinyal POSIX penuh.
+- Runtime khusus dapat dipilih melalui `CDX_ROOT`. Gunakan folder khusus dengan path nyata, bukan home, root filesystem, atau symlink. Contoh manual ini memakai lokasi default.
+
+## Perawatan dan uninstall
+
+`cdx update` memerlukan clone sumber yang ada dan bersih. Setelah konfirmasi, update menjalankan `git pull --ff-only` lalu mengganti app saja; config, akun, sesi, dan launcher dipertahankan. Codex asli diperbarui terpisah melalui npm.
+
+`cdx uninstall` meminta konfirmasi pelepasan app/bin/User PATH. Data disimpan kecuali kamu menyetujui penghapusan akun/config/sesi dan mengetik persis `HAPUS DATA`. Teks yang berbeda membatalkan seluruh uninstall. Instalasi Codex global dan clone sumber tidak dihapus.
+
+Jika app/bin dikunci proses lain atau antivirus, tutup proses cdx lain lalu ikuti petunjuk untuk menghapus hanya folder app/bin yang disebutkan. Tidak ada penghapusan tertunda di background. Untuk melepas entri User PATH secara manual, gunakan:
+
+```powershell
+$cdxBin = Join-Path $env:USERPROFILE '.cdx\bin'
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+$parts = @($userPath -split ';' | Where-Object { $_ -and $_.Trim('"').Replace('/', '\').TrimEnd('\') -ine $cdxBin.Replace('/', '\').TrimEnd('\') })
 [Environment]::SetEnvironmentVariable('Path', ($parts -join ';'), 'User')
 ```
 
-[README](../README.md) dan [troubleshooting](troubleshooting.md).
+Buka terminal baru setelah perubahan PATH/uninstall. Detail tambahan ada di [troubleshooting](troubleshooting.md).
+
+Dukungan Windows belum terbukti melalui pengujian langsung pada perangkat asli. Workflow CI Windows tersedia, tetapi belum dijalankan saat dokumentasi ini ditulis.

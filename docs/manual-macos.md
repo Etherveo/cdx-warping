@@ -1,56 +1,103 @@
-# Manual macOS
+# Pemasangan macOS
 
-Diperlukan Node.js >=20, npm, dan Codex CLI. Launcher POSIX memakai `/bin/sh`, core mengenali `darwin`. Dukungan ini sudah diimplementasikan dan dimasukkan ke CI macOS, tetapi belum dibuktikan live di Mac pada pengerjaan dari Linux ini. Keberhasilan CI perlu dilihat setelah pemilik menjalankannya.
+Untuk mulai dengan wizard, ikuti [README: mulai setup](../README.md#mulai-setup) dan [cara menjawab setiap pertanyaan](../README.md#menjawab-wizard-langkah-demi-langkah). Jalur manual di bawah memisahkan pemasangan Codex, login, dan PATH.
 
-Dari folder clone:
+Siapkan Git, Node.js >=20, npm bila perlu memasang Codex, terminal interaktif, dan API key Xingchi. Semua command pemasangan dijalankan **dari folder clone repo**. Jangan masukkan key ke argumen command atau file contoh.
+
+## Pilihan yang disarankan: wizard
 
 ```sh
-node --version
 ./cdx setup
 ```
 
-Wizard menawarkan instalasi Codex via npm dengan konfirmasi, akun/key tersembunyi, model/effort, dan perubahan PATH opsional. Model default `gpt-6.1-sol`, effort `medium`. Tidak memasang Node otomatis dan tidak mengubah config Codex utama.
+Pada `[y/N]`, ketik **`y` lalu Enter** jika setuju; Enter saja atau `N` berarti tidak. Untuk instalasi baru, setujui pemasangan Codex bila ditawarkan serta penambahan PATH. Ketika config dibuat/diganti, wizard menanyakan model lalu effort sebelum akun. Enter pada kedua pertanyaan itu memakai `gpt-6.1-sol` dan `medium`.
 
-Cara manual untuk shell zsh default:
+macOS ditampilkan sebagai `darwin` pada banner. Wizard tidak menawarkan migrasi Linux atau adopsi Windows. Runtime cdx berada di `~/.cdx`, terpisah dari config dan sesi Codex utama di `~/.codex`.
+
+## Jalur manual
+
+### 1. Periksa Node dan sediakan Codex
 
 ```sh
 node --version
+codex --version
+```
+
+Node harus versi 20 atau lebih baru. Jika Codex belum ditemukan, jalankan:
+
+```sh
 npm install -g @openai/codex
+```
+
+Lewati pemasangan jika Codex sudah tersedia. Pastikan `codex --version` bekerja sebelum melanjutkan. Jika Node/npm baru dipasang, terminal baru mungkin diperlukan.
+
+### 2. Siapkan aplikasi cdx
+
+```sh
 ./cdx setup --manual
-node --input-type=module -e 'import {configurePath} from "./src/path-env.mjs"; import {getPaths} from "./src/paths.mjs"; await configurePath(getPaths(), {shell:"zsh"});'
+```
+
+Mode ini menyalin app/launcher ke `~/.cdx`, menyiapkan folder/state, dan membuat config default jika belum ada. Model default `gpt-6.1-sol`, effort `medium`; config yang sudah ada dipertahankan. Mode ini tidak memasang Codex, meminta model/effort atau key, membaca instalasi lama, mengubah PATH, atau menjalankan doctor otomatis.
+
+### 3. Simpan key secara interaktif
+
+```sh
 "$HOME/.cdx/bin/cdx" login sailox
 ```
 
-Jika Codex sudah terpasang, lewati npm. `setup --manual` menyalin produk dan hanya membuat config bila belum ada, tanpa membaca instalasi lama. Command PATH memakai marker idempotent di `${ZDOTDIR:-$HOME}/.zshrc`, tidak menambahkan baris export berulang. Untuk bash, gunakan `shell:"bash"` agar `.bash_profile` terminal login Mac diubah. Untuk fish, gunakan `shell:"fish"` agar `${XDG_CONFIG_HOME:-$HOME/.config}/fish/config.fish` diubah. Metadata profile disimpan untuk uninstall. Jalankan hanya command untuk shell yang dipakai; shell kustom memerlukan konfigurasi sendiri.
+Pada `API key Xingchi (input tersembunyi): `, ketik atau tempel key sendiri lalu Enter. Tidak ada karakter atau tanda bintang di layar; itu normal. Pada instalasi baru, akun pertama otomatis aktif. Mengganti key akun yang sudah ada perlu konfirmasi. Jika sudah ada akun aktif, ada konfirmasi tambahan untuk menjadikan akun yang disimpan aktif. Lihat [aturan login](../README.md#akun-dan-dua-terminal).
 
-Buka terminal baru:
+### 4. Pilih cara memanggil cdx
+
+Tanpa mengubah PATH, gunakan path lengkap dari folder proyek:
+
+```sh
+"$HOME/.cdx/bin/cdx" doctor
+"$HOME/.cdx/bin/cdx"
+```
+
+Doctor akan menandai PATH dengan `[PERIKSA]` jika folder bin cdx belum ada di PATH terminal. Untuk menambahkannya melalui wizard, jalankan ulang `./cdx setup` dari clone, pertahankan config, dan setujui penambahan PATH.
+
+**Alternatif manual lanjutan:** belum ada command publik khusus PATH saja; langkah ini memakai fungsi internal Node dari clone. Jalankan **hanya satu** command sesuai shell. Fungsi tersebut menambahkan blok PATH tanpa duplikasi serta mencatat profile untuk uninstall.
+
+Zsh (shell bawaan pada macOS baru):
+
+```sh
+node --input-type=module -e 'import {configurePath} from "./src/path-env.mjs"; import {getPaths} from "./src/paths.mjs"; await configurePath(getPaths(), {shell:"zsh"});'
+```
+
+Bash:
+
+```sh
+node --input-type=module -e 'import {configurePath} from "./src/path-env.mjs"; import {getPaths} from "./src/paths.mjs"; await configurePath(getPaths(), {shell:"bash"});'
+```
+
+Fish:
+
+```sh
+node --input-type=module -e 'import {configurePath} from "./src/path-env.mjs"; import {getPaths} from "./src/paths.mjs"; await configurePath(getPaths(), {shell:"fish"});'
+```
+
+Zsh memakai `$ZDOTDIR/.zshrc` atau `~/.zshrc`; bash macOS memakai `~/.bash_profile`; fish memakai `$XDG_CONFIG_HOME/fish/config.fish` atau `~/.config/fish/config.fish`. Shell kustom mungkin perlu pengaturan sendiri. Gunakan path nyata: profile atau direktori yang berupa symlink dapat ditolak.
+
+### 5. Buka terminal baru dan periksa
+
+Setelah PATH diatur, tutup terminal, buka terminal baru, lalu:
 
 ```sh
 cdx doctor
-cdx history
-cdx history --all
-cdx history --last
-cdx login akun-kedua
-cdx --account sailox --effort high
-# Terminal kedua:
-cdx --account akun-kedua --effort=max
-cdx list
-cdx current
-cdx use sailox
-cdx config
-cdx config --open
-cdx -- --help
-cdx version
 ```
 
-`config --open` meminta persetujuan lalu memakai `/usr/bin/open`, yang mengikuti asosiasi aplikasi `.toml` macOS. Edit manual lokasi dari `cdx config` jika aplikasi belum tersedia.
+Perbaiki baris `[PERIKSA]` sesuai petunjuk. Dari folder proyek, `cdx` memulai sesi baru dan `cdx history` membuka pemilih sesi lama. Opsi `--all`, `--last`, serta contoh dua akun dijelaskan di [README](../README.md#mulai-memakai-codex).
 
-Data akun/config/sesi ada di `~/.cdx`. Akun diberi mode 0600; root/accounts baru dibuat privat. `--account` hanya mengganti key child; `use` mengganti default proses baru. Semua akun berbagi sesi dalam `~/.cdx/home`. Model atau versi Codex mungkin menolak `max`; wrapper tidak mengubahnya diam-diam. Pilih `medium` atau perbarui Codex.
+## Config, data, dan perawatan
 
-```sh
-cdx update
-cdx remove akun-kedua
-cdx uninstall
-```
+`cdx config` menampilkan lokasi config. `cdx config --open` meminta persetujuan lalu memakai `/usr/bin/open` untuk membuka config dengan aplikasi default. Jika file `.toml` belum memiliki aplikasi yang sesuai, buka lokasi tersebut melalui editor pilihanmu.
 
-Update hanya app dari clone bersih melalui `git pull --ff-only` setelah konfirmasi. Uninstall default mempertahankan data dan melepas marker PATH cdx saja. Hapus data adalah pilihan terpisah dengan teks konfirmasi. Migrasi wrapper Linux otomatis hanya ditawarkan pada Linux; jika membawa data ke Mac, salin sendiri setelah cadangan dan jaga mode file akun, atau login ulang melalui prompt. [Troubleshooting](troubleshooting.md).
+Key disimpan lokal dalam file akun dengan mode `0600`, bukan dienkripsi. Akun berbagi config dan sesi dalam `~/.cdx/home`; `--account` hanya memilih key proses tersebut. Jika membawa data dari perangkat lain, buat cadangan dan jaga izin file; login ulang melalui prompt bisa lebih mudah daripada memindahkan file key.
+
+`cdx update` hanya memperbarui app dari clone bersih setelah konfirmasi. Codex CLI dikelola terpisah melalui npm. `cdx uninstall` secara default mempertahankan akun/config/sesi; penghapusan data perlu persetujuan tambahan dan teks `HAPUS DATA`. Lihat [perawatan](../README.md#data-keamanan-dan-perawatan) dan [troubleshooting](troubleshooting.md).
+
+Contoh di sini memakai lokasi default. Untuk kebutuhan lanjutan, `CDX_ROOT` dapat memilih folder runtime khusus; gunakan path absolut dan direktori nyata, bukan home, root filesystem, atau symlink. `CDX_CODEX_BIN` dapat memilih path absolut binary Codex asli, bukan launcher cdx.
+
+Dukungan macOS belum terbukti melalui pengujian langsung pada perangkat asli. Workflow CI macOS tersedia, tetapi belum dijalankan saat dokumentasi ini ditulis.

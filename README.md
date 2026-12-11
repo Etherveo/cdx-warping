@@ -1,144 +1,354 @@
-# cdx 0.1.0
+# cdx-warping
 
-**Draf README untuk dinilai dan diedit pemilik.**
+`cdx` adalah wrapper kecil untuk menjalankan **Codex CLI asli** memakai API Xingchi. Tampilan percakapan, pemilihan riwayat, dan fitur bekerja dengan kode berasal dari Codex CLI. Xingchi adalah penyedia API yang dihubungi Codex; kamu perlu menyiapkan API key Xingchi sendiri.
 
-`cdx` membuka Codex CLI dengan akun Xingchi pilihanmu. Key akun hanya dimasukkan ke environment proses Codex; config dan sesi memakai `~/.cdx/home`. Default template: model `gpt-6.1-sol`, reasoning effort `medium`. Node.js >=20 diperlukan; tidak ada dependency eksternal, build step, atau binary bawaan.
+Di cdx, **akun** berarti nama lokal untuk sebuah key, misalnya `sailox` atau `kerja`. Nama ini memudahkanmu memilih key tanpa mengetiknya setiap kali membuka Codex. Akun cdx bukan akun login baru di layanan Xingchi.
 
-Implementasi dan tes lokal sudah berjalan di Linux. Windows/macOS masih perlu hasil CI dan pengujian mesin asli sebelum disebut terbukti live. Workflow CI disediakan untuk ketiga OS pada Node 20 dan 24; keberadaan workflow belum berarti workflow sudah dijalankan.
+Setup menyimpan aplikasi, key, config, dan sesi di `~/.cdx` pada Linux/macOS atau `%USERPROFILE%\.cdx` pada Windows. Codex yang dibuka lewat cdx memakai home terpisah, yaitu `.cdx/home`. Pada instalasi baru, config dan sesi Codex utama di `~/.codex` tidak diubah. Di Linux, wizard dapat menawarkan **penyalinan** data lama; kamu boleh menolaknya.
 
-## Pasang dengan wizard
+Folder hasil **clone repo** adalah sumber setup dan update. Hasil **setup** adalah salinan aplikasi di `.cdx/app` dan launcher di `.cdx/bin`. Setelah PATH siap, kamu bisa menjalankan `cdx` dari folder proyek mana pun. Simpan clone jika ingin memakai `cdx update` nanti.
 
-Pasang Node.js >=20 terlebih dahulu. Clone repo ini, masuk ke folder clone, kemudian jalankan:
+## Sebelum mulai
 
-```sh
-# Linux atau macOS
-./cdx setup
-```
+Siapkan:
+
+- **Git** untuk clone repo dan update.
+- **Node.js versi 20 atau lebih baru**. Sertakan **npm** jika wizard perlu memasang Codex CLI. cdx tidak memasang Node.js.
+- **Terminal interaktif**: PowerShell pada Windows, atau terminal bash/zsh/fish pada Linux/macOS.
+- **API key Xingchi** yang siap dimasukkan saat diminta. Jangan tempelkan key ke chat, repo, argumen command, atau file contoh.
+- Koneksi internet untuk clone, pemasangan Codex melalui npm bila diperlukan, dan penggunaan API.
+
+Kamu bisa memeriksa alat dengan `git --version`, `node --version`, dan `npm --version`. Jika belum dikenali, pasang alat tersebut lalu buka terminal baru sebelum melanjutkan. cdx sendiri tidak memerlukan `npm install` di folder repo atau langkah build.
+
+## Mulai setup
+
+Pilih blok sesuai sistemmu. Command berikut melakukan clone, masuk ke folder clone, lalu membuka wizard. Jika repo sudah di-clone, masuk ke folder itu dan jalankan baris setup saja.
+
+### Windows — PowerShell
 
 ```powershell
-# Windows, dari PowerShell
+git clone https://github.com/Etherveo/cdx-warping.git
+cd cdx-warping
 .\cdx.cmd setup
 ```
 
-Wizard menawarkan pemasangan Codex via `npm install -g @openai/codex` jika binary belum ditemukan, menanyakan akun dan key tersembunyi, model/effort, serta izin menambahkan PATH. Semua konfirmasi default **tidak**. Setup tidak memasang Node. Jika config sudah ada, pilih mempertahankannya atau menggantinya secara eksplisit dengan cadangan. Buka terminal baru setelah setup.
+### Linux
 
-## Mulai memakai
+```sh
+git clone https://github.com/Etherveo/cdx-warping.git
+cd cdx-warping
+./cdx setup
+```
 
-Ajarkan dan gunakan `history` untuk melihat atau melanjutkan sesi:
+### macOS
+
+```sh
+git clone https://github.com/Etherveo/cdx-warping.git
+cd cdx-warping
+./cdx setup
+```
+
+## Menjawab wizard, langkah demi langkah
+
+**Pada semua pertanyaan `[y/N]`, ketik `y` lalu tekan Enter jika ingin menyetujui. Menekan Enter saja atau mengetik `N` lalu Enter berarti tidak.** Jangan menekan Enter terus-menerus: pemasangan Codex dan penambahan PATH membutuhkan jawaban `y` jika kamu menginginkannya.
+
+Pada pertanyaan dengan nilai default seperti `Model [gpt-6.1-sol]`, Enter memakai nilai dalam kurung siku. Pertanyaan nama akun dan key tidak punya default; keduanya perlu diisi. Prompt di bawah mengikuti urutan wizard. Beberapa hanya muncul jika kondisi yang disebutkan terpenuhi.
+
+### 1. Baca informasi lingkungan
+
+Wizard selalu menampilkan platform/arsitektur, versi Node, shell, dan lokasi runtime. Bentuknya seperti ini, dengan nilai sesuai perangkatmu:
+
+```text
+cdx: <platform>/<arsitektur>, Node <versi>, shell <shell>. Runtime: <folder .cdx>
+```
+
+Tidak perlu mengetik jawaban. `win32` berarti Windows dan `darwin` berarti macOS. Pastikan lokasi runtime adalah folder cdx yang ingin kamu pakai.
+
+### 2. Pasang Codex jika belum ditemukan
+
+**Hanya jika Codex belum ditemukan**, muncul pesan `Codex CLI belum ditemukan di PATH.` lalu:
+
+```text
+Pasang Codex melalui npm sekarang? [y/N]:
+```
+
+Untuk instalasi baru, ketik **`y` lalu Enter**. Wizard menjalankan `npm install -g @openai/codex`. Jika Codex sudah ditemukan, langkah ini dilewati.
+
+Enter saja atau `N` melewati pemasangan, tetapi wizard tetap melanjutkan. cdx belum bisa membuka Codex sampai binary Codex tersedia. Jika npm gagal atau belum ada, perbaiki Node/npm lalu ulangi setup. Jika muncul pesan Codex belum terlihat di PATH terminal ini, lanjutkan dan periksa lagi dari terminal baru setelah setup.
+
+### 3. Pilih apakah memakai data instalasi lama
+
+**Langkah ini hanya muncul jika data lama terdeteksi.** Pada instalasi baru tanpa data lama, tidak ada pertanyaan di sini.
+
+**Windows:** jika folder `accounts` atau `home` sudah ada di runtime `.cdx`, wizard menampilkan pesan instalasi lama ditemukan dan bertanya:
+
+```text
+Adopsi instalasi ini dan perbarui app/launcher? [y/N]:
+```
+
+Ketik `y` lalu Enter jika ingin melanjutkan menggunakan runtime tersebut, termasuk saat mengulang setup. Akun, config, dan sesi dipakai di tempat; app dan launcher diperbarui. Enter saja atau `N` **membatalkan setup** pada langkah ini. Penggantian config tetap ditanyakan terpisah pada langkah 4.
+
+**Linux:** pertanyaan berikut dapat muncul secara terpisah:
+
+| Prompt persis | Kapan muncul | Jawaban dan hasil |
+| --- | --- | --- |
+| `Salin akun dan pemilih aktif dari wrapper Linux lama? [y/N]:` | Ada folder `~/.config/codex/accounts` | `y` menyalin akun, serta pemilih aktif bila tersedia. Enter/`N` melewati penyalinan. |
+| `Salin config Codex lama bila tujuan masih kosong? [y/N]:` | Ada `~/.codex/config.toml` | `y` menyalin config bila tujuan belum ada. Enter/`N` melewati penyalinan. |
+| `Salin juga sesi lama? Ukurannya dapat besar. [y/N]:` | Salah satu sumber akun/config di atas terdeteksi dan ada `~/.codex/sessions` | `y` menyalin sesi yang belum ada di tujuan. Enter/`N` melewati penyalinan. Pertanyaan ini bisa muncul walau kamu menolak penyalinan akun/config. |
+
+Jika ingin mulai dengan config Xingchi baru dan tidak membutuhkan data lama, pilih **Enter atau `N`** pada pertanyaan Linux tersebut. Jika memang ingin membawa data lama, pilih `y` hanya untuk bagian yang diperlukan. File sumber tidak dihapus dan tujuan yang sudah ada dilewati. Config hasil salinan belum tentu sesuai Xingchi; periksa sebelum memakainya.
+
+Pada macOS, wizard tidak menawarkan migrasi Linux atau adopsi Windows.
+
+### 4. Tentukan apakah config perlu diganti
+
+**Hanya jika config cdx sudah ada**, termasuk config hasil salinan di langkah 3:
+
+```text
+Config sudah ada. Ganti dengan template Xingchi baru? Salinan cadangan akan dibuat. [y/N]:
+```
+
+Rekomendasi saat mengulang setup hanya untuk memperbaiki Codex/PATH: **Enter atau `N`**, agar config yang ada dipertahankan. Pertanyaan model dan effort kemudian dilewati.
+
+Ketik `y` lalu Enter jika memang ingin mengganti seluruh config dengan template Xingchi baru. Sebelum penggantian, config lama disimpan di folder yang sama dengan nama `config.toml.backup-<waktu>`. Jika belum ada config, pertanyaan ini dilewati dan wizard langsung membuat config pada langkah berikutnya.
+
+### 5. Pilih model dan effort
+
+**Hanya ketika config akan dibuat atau diganti**, wizard bertanya secara berurutan:
+
+```text
+Model [gpt-6.1-sol]:
+Effort [medium] (minimal/low/medium/high/xhigh/max):
+```
+
+Untuk mulai dengan default template, **tekan Enter pada masing-masing pertanyaan**: model `gpt-6.1-sol` dan effort `medium`. Effort mengatur tingkat penalaran yang diminta ke model. Jika sudah tahu model atau effort yang ingin dipakai, ketik nilainya lalu Enter. Model juga dipakai untuk `review_model` dalam config.
+
+Pilihan effort yang diterima cdx adalah `minimal`, `low`, `medium`, `high`, `xhigh`, dan `max`. Dukungan sebenarnya bergantung pada Codex dan model Xingchi. Nilai yang diterima wizard belum membuktikan model tersedia pada API; cdx tidak mengganti effort yang ditolak secara diam-diam.
+
+### 6. Buat akun pertama dan masukkan key
+
+**Hanya jika belum ada akun tersimpan**, muncul:
+
+```text
+Nama akun (contoh: sailox):
+API key Xingchi (input tersembunyi):
+```
+
+Pada nama akun, ketik misalnya **`sailox` lalu Enter**. Gunakan nama sederhana tanpa spasi; nama dapat berisi huruf, angka, titik, `_`, atau `-`, harus diawali huruf/angka, maksimal 64 karakter, dan tidak boleh berakhir dengan titik. Nama perangkat Windows seperti `CON` tidak boleh dipakai. Enter kosong bukan pilihan nama yang valid.
+
+Pada prompt key, **ketik atau tempel API key Xingchi milikmu, lalu Enter**. Karakter maupun tanda bintang **tidak muncul di layar; itu normal**. Masukkan key satu baris tanpa spasi atau kutip. Jangan mengetik teks contoh sebagai key.
+
+Pada instalasi baru, akun pertama otomatis menjadi akun aktif dan muncul pesan `Akun tersimpan.`. Jika akun sudah ada, wizard melewati login; untuk menambah atau mengganti key nanti gunakan `cdx login` seperti dijelaskan di bagian [akun dan dua terminal](#akun-dan-dua-terminal).
+
+### 7. Pilih akun aktif bila belum ditetapkan
+
+**Hanya jika sudah ada akun tersimpan tetapi pemilih akun aktif belum ada**, muncul:
+
+```text
+Pilih nama akun aktif (lihat akun yang sudah diadopsi):
+```
+
+Ketik **nama akun yang sudah tersimpan**, misalnya `sailox`, lalu Enter. Tidak ada default; Enter kosong tidak memilih akun. Penulisan nama harus sama dengan akun yang tersedia. Jika belum tahu namanya, batalkan dengan Ctrl+C, jalankan `./cdx list` (Linux/macOS) atau `.\cdx.cmd list` (PowerShell) dari clone, lalu ulangi setup.
+
+Langkah ini dilewati jika akun pertama baru dibuat dan sudah aktif, atau akun aktif sudah ditetapkan sebelumnya.
+
+### 8. Tambahkan cdx ke PATH
+
+Wizard bertanya:
+
+```text
+Tambahkan folder bin cdx ke PATH pengguna? [y/N]:
+```
+
+Untuk penggunaan biasa, ketik **`y` lalu Enter** supaya command `cdx` dapat dipanggil dari folder mana pun. Windows menambahkan `.cdx\bin` ke User PATH. Linux/macOS menambahkan blok PATH ke profile bash/zsh/fish yang terdeteksi. Buka terminal baru agar perubahan terbaca.
+
+Enter saja atau `N` tidak mengubah PATH. Aplikasi tetap tersalin, tetapi kamu perlu memanggil launcher dengan path lengkap atau mengulang setup untuk menyetujui PATH. Jika shell terdeteksi sebagai `unknown`, ikuti [troubleshooting PATH](docs/troubleshooting.md#cdx-tidak-dikenali-atau-path-belum-terbaca).
+
+### 9. Baca checklist doctor
+
+Setelah pertanyaan PATH, wizard menjalankan pemeriksaan. Tidak perlu mengetik jawaban:
+
+- **`[OK]`** berarti pemeriksaan lokal tersebut terpenuhi.
+- **`[PERIKSA]`** berarti ada yang perlu diperbaiki; baca petunjuk di baris yang sama.
+
+Doctor memeriksa antara lain Node, binary Codex, PATH terminal, folder runtime, config, akun aktif, dan izin file akun. `[PERIKSA] PATH terminal memuat bin cdx` dapat muncul karena terminal saat ini belum membaca PATH baru. Periksa ulang setelah membuka terminal baru.
+
+Doctor tidak menguji apakah key diterima API, saldo/kuota Xingchi, ketersediaan model, atau semua fitur Codex. Di Windows, izin akses akun (ACL) juga perlu diverifikasi manual jika ada peringatan.
+
+### 10. Buka terminal baru
+
+Wizard menampilkan:
+
+```text
+Setup selesai. Buka terminal baru, lalu jalankan cdx. Jika checklist belum lulus, ikuti petunjuk perbaikannya.
+```
+
+**Tutup terminal, buka terminal baru, lalu jalankan `cdx doctor`.** Pesan selesai saja belum berarti semua pemeriksaan lulus. Selesaikan baris `[PERIKSA]` yang masih ada sebelum mulai bekerja.
+
+### Contoh alur instalasi baru
+
+Contoh skematis ini mengasumsikan **Node/npm sudah tersedia, Codex belum ada, serta belum ada config, akun, atau data lama**. Teks dalam `<...>` adalah keterangan, bukan sesuatu yang diketik. Output npm dan rincian doctor disingkat karena berbeda menurut perangkat.
+
+```text
+cdx: <platform>/<arsitektur>, Node <versi>, shell <shell>. Runtime: <folder .cdx>
+Codex CLI belum ditemukan di PATH.
+Pasang Codex melalui npm sekarang? [y/N]: y
+<proses pemasangan npm>
+Model [gpt-6.1-sol]: <tekan Enter>
+Effort [medium] (minimal/low/medium/high/xhigh/max): <tekan Enter>
+Nama akun (contoh: sailox): sailox
+API key Xingchi (input tersembunyi): <tempel key sendiri; input tidak terlihat; tekan Enter>
+Akun tersimpan.
+Tambahkan folder bin cdx ke PATH pengguna? [y/N]: y
+<checklist doctor; baca baris [OK] dan [PERIKSA] yang muncul>
+Setup selesai. Buka terminal baru, lalu jalankan cdx. Jika checklist belum lulus, ikuti petunjuk perbaikannya.
+```
+
+Jika Codex sudah terpasang, pertanyaan pemasangan tidak muncul. Pertanyaan adopsi, migrasi, penggantian config, dan pemilihan akun aktif hanya muncul sesuai kondisi pada langkah di atas.
+
+## Mulai memakai Codex
+
+Dari terminal baru, jalankan:
+
+```sh
+cdx doctor
+```
+
+Jika pemeriksaan sudah beres, masuk ke folder proyek yang ingin dikerjakan lalu jalankan:
+
+```sh
+cdx
+```
+
+Ini membuka sesi interaktif baru di Codex CLI dengan akun aktif cdx. UI dan fitur yang tersedia mengikuti versi Codex yang terpasang.
+
+Untuk melihat dan melanjutkan percakapan sebelumnya:
 
 ```sh
 cdx history
 cdx history --all
 cdx history --last
-cdx                         # sesi baru/interaktif
-cdx login sailox            # key hanya lewat prompt tersembunyi
-cdx login akun-kedua
-cdx list
-cdx use sailox
-cdx current
-cdx --effort high
-cdx --account akun-kedua --effort=max
-cdx exec "cek bug ini"
 ```
 
-`history` adalah alias deterministik `codex resume`; picker dan filter mengikuti Codex yang terpasang. `cdx resume` tetap passthrough. Model/provider dapat menolak effort tertentu, termasuk `max`: cdx meneruskan nilainya tanpa mengganti diam-diam. Gunakan `medium` jika versi Codex atau model belum mendukungnya.
+`cdx history` meneruskan ke **`codex resume` asli**, yang membuka pemilih sesi (picker) Codex. Secara default, riwayat difilter menurut folder kerja saat ini. `--all` menampilkan sesi dari folder lain; `--last` melanjutkan sesi terakhir yang sesuai filter tanpa picker. `cdx resume` juga diteruskan langsung ke Codex. Detail opsi mengikuti [referensi CLI Codex](https://developers.openai.com/codex/cli/reference/#codex-resume).
 
-Dua terminal dapat memakai akun berbeda dengan `--account sailox` dan `--account akun-kedua`. Pilihan ini tidak mengubah akun aktif global. `CDX_ACCOUNT` juga dapat memilih akun per terminal; flag mengungguli environment. Semua instance tetap berbagi config dan sesi dalam home cdx yang sama.
+Pada instalasi baru, riwayat cdx kosong sampai kamu membuat sesi. Sesi Codex utama tidak otomatis muncul karena cdx memakai home terpisah.
 
-Flag wrapper `--account` dan `--effort` hanya dibaca **di depan** argumen Codex, dalam urutan bebas, dengan bentuk `--flag nilai` atau `--flag=nilai`. Setelah command pertama, argumen menjadi milik Codex. Pemisah `--` menonaktifkan pengenalan command/flag wrapper untuk sisa argumen:
+## Perintah sehari-hari
 
-```sh
-cdx --effort high --account=sailox history --last
-cdx -- --help               # bantuan Codex asli
-cdx --version               # versi Codex asli, juga sebelum setup
-cdx version                 # wrapper + Codex + platform + runtime
-cdx --help                  # bantuan singkat wrapper
-```
-
-## Pemasangan manual dengan command persis
-
-Jalankan semua command di folder clone. `setup --manual` hanya menyalin app/launcher, membuat runtime/state, dan membuat config bila belum ada. Mode ini tidak memasang Codex, tidak membaca instalasi lama, tidak meminta key, dan tidak mengubah PATH. Setelah itu tambahkan PATH dengan command eksplisit di bawah (idempotent), lalu login melalui terminal interaktif.
-
-Linux, bash (untuk zsh/fish ganti `shell:"bash"` menjadi `shell:"zsh"` atau `shell:"fish"`):
-
-```sh
-node --version
-npm install -g @openai/codex
-./cdx setup --manual
-node --input-type=module -e 'import {configurePath} from "./src/path-env.mjs"; import {getPaths} from "./src/paths.mjs"; await configurePath(getPaths(), {shell:"bash"});'
-"$HOME/.cdx/bin/cdx" login sailox
-# Buka terminal baru, kemudian:
-cdx doctor
-cdx history
-```
-
-macOS, zsh (default terminal Mac):
-
-```sh
-node --version
-npm install -g @openai/codex
-./cdx setup --manual
-node --input-type=module -e 'import {configurePath} from "./src/path-env.mjs"; import {getPaths} from "./src/paths.mjs"; await configurePath(getPaths(), {shell:"zsh"});'
-"$HOME/.cdx/bin/cdx" login sailox
-# Buka terminal baru, kemudian:
-cdx doctor
-cdx history
-```
-
-Windows, PowerShell (User PATH saja, tanpa admin):
-
-```powershell
-node --version
-npm install -g @openai/codex
-.\cdx.cmd setup --manual
-$cdxBin = Join-Path $env:USERPROFILE '.cdx\bin'
-$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-$parts = @($userPath -split ';' | Where-Object { $_ -and $_.Trim('"').TrimEnd('\') -ine $cdxBin.TrimEnd('\') })
-[Environment]::SetEnvironmentVariable('Path', (($parts + $cdxBin) -join ';'), 'User')
-& "$env:USERPROFILE\.cdx\bin\cdx.cmd" login sailox
-# Buka terminal baru, kemudian:
-cdx doctor
-cdx history
-```
-
-Command npm di jalur manual memang tindakan pemasangan yang dipilih pengguna. Jika Codex sudah ada, lewati command npm. Login menanyakan apakah akun langsung dijadikan aktif; akun pertama otomatis aktif. Jangan menulis key sebagai argumen, environment di command contoh, atau ke repo.
-
-Profile PATH memakai marker khusus root cdx: bash Linux `.bashrc`, bash macOS `.bash_profile`, zsh `${ZDOTDIR:-$HOME}/.zshrc`, fish `${XDG_CONFIG_HOME:-$HOME/.config}/fish/config.fish`. Marker ditambah sekali dan tidak menduplikasi entri PATH saat profile dibaca lagi. Shell lain perlu konfigurasi manual. Detail: [Linux](docs/manual-linux.md), [Windows](docs/manual-windows.md), [macOS](docs/manual-macos.md), [troubleshooting](docs/troubleshooting.md).
-
-## Perawatan dan penyimpanan
-
-| Command | Perilaku |
+| Perintah | Kegunaan |
 | --- | --- |
-| `cdx init` | Alias wizard `setup` |
-| `cdx doctor` | Checklist read-only dengan langkah perbaikan; exit 1 bila ada yang perlu diperiksa |
-| `cdx config` | Lokasi runtime, config, akun, home, dan binary Codex; tidak membuka file akun |
-| `cdx config --open` | Konfirmasi membuka config dengan aplikasi default OS; tidak mengeksekusi string `EDITOR` |
-| `cdx update` | Setelah konfirmasi, pull `--ff-only` dari clone bersih yang dicatat saat setup; hanya salin app |
-| `cdx remove nama` | Konfirmasi penghapusan akun; akun aktif perlu pengganti yang terdaftar |
-| `cdx uninstall` | Konfirmasi melepas app/bin/PATH; data dipertahankan secara default |
+| `cdx` | Buka sesi baru dengan akun aktif. |
+| `cdx history` | Pilih dan lanjutkan sesi lama; gunakan `--all` atau `--last` sesuai kebutuhan. |
+| `cdx login` / `cdx login kerja` | Simpan key lewat input tersembunyi; bentuk kedua sudah memberikan nama akun. |
+| `cdx list` | Lihat nama akun tanpa key; `*` menandai akun yang dipilih. |
+| `cdx use sailox` | Jadikan `sailox` akun aktif untuk proses baru. |
+| `cdx current` | Tampilkan nama akun yang akan dipakai. |
+| `cdx --account kerja` | Buka Codex dengan akun `kerja` hanya untuk proses ini. |
+| `cdx --effort high` | Gunakan effort `high` hanya untuk proses ini. |
+| `cdx exec "Jelaskan struktur proyek ini"` | Teruskan tugas non-interaktif ke `codex exec`. |
+| `cdx doctor` | Periksa instalasi tanpa mengubah file; exit code 1 jika ada `[PERIKSA]`. |
+| `cdx config` | Lihat lokasi runtime, config, akun, home Codex cdx, dan binary Codex. |
+| `cdx config --open` | Setelah konfirmasi, buka config dengan aplikasi default sistem. |
+| `cdx version` | Tampilkan versi wrapper, platform, Node, runtime, lalu versi Codex. |
+| `cdx help` / `cdx --help` | Bantuan wrapper. |
+| `cdx -- --help` | Bantuan Codex asli. `cdx --version` juga diteruskan ke Codex asli. |
+| `cdx setup` / `cdx init` | Jalankan ulang wizard pemasangan/perbaikan. |
 
-Uninstall menanyakan penghapusan data secara terpisah, lalu membutuhkan teks `HAPUS DATA`. Menolak pertanyaan data berarti hanya app/bin/PATH dilepas. State disimpan bersama data agar lokasi clone dan profile masih diketahui. Codex asli tetap dikelola terpisah melalui npm. Jika Windows mengunci app/bin, tutup proses cdx lain dan ikuti pesan penghapusan folder; tidak ada tugas hapus tertunda tersembunyi.
+Letakkan flag cdx **sebelum** command/argumen Codex. Bentuk `--flag nilai` dan `--flag=nilai` didukung; urutan kedua flag bebas:
+
+```sh
+cdx --account kerja --effort=high history --last
+```
+
+Setelah argumen pertama yang bukan flag cdx, argumen berikutnya diteruskan ke Codex. Pemisah `--` menghentikan pengenalan command/flag wrapper. `--effort` ditujukan untuk menjalankan Codex, bukan command pengelolaan seperti `login` atau `doctor`. `--account` tidak dipakai dengan `setup`, `login`, `use`, `remove`, `update`, atau `uninstall`.
+
+### Akun dan dua terminal
+
+Untuk menambah key kedua tanpa mengubah key pertama:
+
+```sh
+cdx login kerja
+```
+
+Masukkan key pada prompt tersembunyi, lalu Enter. Jika nama tersebut sudah terdaftar, **sebelum meminta key** muncul `Akun sudah ada. Ganti key akun ini? [y/N]:`. Pilih Enter/`N` untuk membatalkan; pilih `y` lalu Enter hanya jika ingin mengganti key.
+
+Setelah key tersimpan, **jika sudah ada akun aktif**, muncul `Jadikan akun ini aktif? [y/N]:`. Enter/`N` mempertahankan akun aktif sebelumnya; `y` lalu Enter menggantinya. Jika belum ada akun aktif, akun yang baru disimpan langsung aktif tanpa pertanyaan itu.
+
+Gunakan dua command berikut di **dua terminal berbeda**, masing-masing dari folder proyek yang diinginkan:
+
+```sh
+# Terminal 1
+cdx --account sailox
+```
+
+```sh
+# Terminal 2
+cdx --account kerja --effort high
+```
+
+`--account` tidak mengubah pilihan akun aktif global. `cdx use` mengubah default proses baru, tanpa mengganti key pada sesi yang sudah berjalan. Semua akun tetap **berbagi config dan sesi** di `.cdx/home`; nama akun bukan pemisah proyek atau riwayat. Variabel `CDX_ACCOUNT` juga bisa memilih akun per terminal; flag `--account` lebih diutamakan. Kosongkan variabel itu sebelum menjalankan command pengelolaan akun/instalasi.
+
+## Jika ada masalah
+
+| Gejala | Langkah pertama |
+| --- | --- |
+| `cdx` tidak dikenali | Tutup/buka terminal baru. Dari clone, ulangi `.\cdx.cmd setup` (PowerShell) atau `./cdx setup` (Linux/macOS), lalu jawab **`y` dan Enter** pada pertanyaan PATH. |
+| Node belum ada/versi lama | Pasang Node.js >=20, termasuk npm bila diperlukan, lalu buka terminal baru. |
+| Codex belum ditemukan / tadi hanya menekan Enter saat diminta memasang | Ulangi setup dari clone dan jawab **`y` dan Enter** pada `Pasang Codex melalui npm sekarang? [y/N]:`. |
+| Salah Enter pada konfirmasi PATH | Ulangi setup dan jawab **`y` dan Enter** pada pertanyaan PATH. Di Windows, setujui adopsi runtime agar setup berlanjut. |
+| Config sudah ada saat mengulang setup | Pilih Enter/`N` untuk mempertahankannya. Pilih `y` hanya jika ingin template baru beserta cadangan. |
+| Key tidak terlihat saat diketik/ditempel | Normal: input disembunyikan. Masukkan key sendiri lalu tekan Enter. |
+| Doctor masih `[PERIKSA]` / gagal | Baca petunjuk per baris. Jika soal PATH, coba terminal baru. Lihat [penjelasan doctor](docs/troubleshooting.md#doctor-dan-koneksi-api). |
+| Riwayat kosong | Pastikan sudah membuat sesi lewat cdx, coba dari folder proyek yang sama, atau jalankan `cdx history --all`. |
+| Terminal non-interaktif / pipe ditolak | Jalankan setup/login di terminal interaktif biasa, tanpa pipe atau pengalihan input/output. Jangan berikan key lewat argumen. |
+| PowerShell memblokir `.ps1` | Panggil `cdx.cmd` secara eksplisit; tidak perlu mengubah execution policy global. |
+
+Mengulang setup dapat memperbarui app/launcher. Akun yang sudah tersimpan tidak diminta ulang, dan config yang sudah ada dipertahankan bila kamu menolak penggantian. Penyalinan data lama di Linux tetap opsional. Petunjuk lebih lengkap, termasuk model ditolak, izin file, dan keterbatasan Windows, ada di [pemecahan masalah](docs/troubleshooting.md).
+
+## Pemasangan manual
+
+Wizard adalah jalur yang disarankan untuk memulai. Mode `setup --manual` menyalin app/launcher, menyiapkan folder/state, dan membuat config default bila belum ada. Kamu tetap perlu menyediakan Codex, mengatur PATH, dan menjalankan `login` sendiri. Mode ini tidak menawarkan pemasangan Codex, migrasi, pemilihan model/effort, atau pemeriksaan doctor otomatis.
+
+Ikuti manual sesuai sistem: [Windows](docs/manual-windows.md), [Linux](docs/manual-linux.md), atau [macOS](docs/manual-macos.md). Manual POSIX memuat langkah PATH lanjutan berbasis Node; kamu bisa memakai launcher dengan path lengkap jika belum ingin mengatur PATH.
+
+## Data, keamanan, dan perawatan
+
+Lokasi default (di Windows, ganti `~/.cdx` dengan `%USERPROFILE%\.cdx`):
 
 ```text
-~/.cdx/                      # Windows: %USERPROFILE%\.cdx
-  app/                       # src, templates, package.json saja
-  bin/                       # cdx pada POSIX; cdx.cmd + cdx.ps1 pada Windows
-  home/                      # CODEX_HOME, config.toml, sesi Codex
-  accounts/<nama>.env         # key, 0600 POSIX; ACL Windows best-effort
-  active-account
-  state.json                 # versi, platform, clone sumber, metadata PATH
+~/.cdx/
+  app/                 # salinan aplikasi untuk dijalankan
+  bin/                 # launcher cdx
+  home/                # config.toml dan data/sesi Codex
+  accounts/            # satu file key lokal per nama akun
+  active-account       # nama akun default
+  state.json           # versi, lokasi clone, dan catatan PATH
 ```
 
-Setup Windows dapat mengadopsi `.cdx` lama di tempat. Setup Linux menawarkan penyalinan akun/pemilih aktif dari `~/.config/codex`, config dari `~/.codex/config.toml`, dan sesi opsional dari `~/.codex/sessions`. Semua memerlukan pilihan pengguna; tujuan yang sudah ada dilewati dan sumber tidak dihapus. Config lama yang diadopsi tetap perlu dicek kesesuaiannya dengan Xingchi.
+Key disimpan dalam file lokal di `accounts/`, **bukan dienkripsi**. cdx membatasi izin file menjadi `0600` pada POSIX dan mencoba membatasi ACL Windows ke pengguna saat ini. Jika pembatasan ACL gagal, ikuti peringatan dan periksa Properties > Security. Doctor tidak membuktikan ACL Windows efektif.
 
-`CDX_CODEX_BIN` dapat menunjuk **path absolut binary asli** bila PATH perlu override. `CDX_ROOT` dapat menunjuk folder runtime khusus lain; jangan menunjuk home atau root filesystem. Launcher hasil copy mencari app relatif di `../app`, sehingga salin launcher dan app sebagai satu struktur. Symlink pada path tulis ditolak; gunakan path direktori nyata. Path nvm tidak di-hardcode.
+Saat membuka Codex, cdx memuat key akun terpilih ke environment proses Codex. Daftar akun tidak menampilkan key. Jangan bagikan folder akun, file `.env`, atau cadangan runtime. Sesi dapat berisi kode dan percakapan pribadi; periksa sebelum membagikan. Untuk mengganti key, gunakan `cdx login nama` dan setujui penggantian, tanpa mengedit file akun sendiri.
 
-Windows mengutamakan `codex.exe`, lalu `.cmd`, lalu `.bat` pada setiap direktori PATH. Batch melewati `cmd.exe` dengan quoting untuk spasi, kutip, dan metacharacter umum. `%`, `!`, newline, dan NUL sengaja ditolak pada argumen batch; gunakan binary `.exe` untuk kebutuhan itu. Launcher `.cmd` sendiri juga mengikuti aturan parsing CMD; gunakan PowerShell modern atau core Node langsung jika sintaks terminal mengubah kutip sebelum cdx menerimanya. Dukungan sinyal Windows mengikuti kemampuan Node/Windows; jaminan sinyal POSIX diuji di Linux/macOS.
+| Perintah | Yang dilakukan |
+| --- | --- |
+| `cdx update` | Memeriksa clone sumber yang dicatat saat setup; clone harus ada dan bersih. Setelah konfirmasi, menjalankan `git pull --ff-only` lalu menyalin app. Config, akun, sesi, dan launcher dipertahankan. |
+| `cdx remove kerja` | Meminta konfirmasi menghapus satu akun lokal. Akun aktif memerlukan pengganti terdaftar; akun aktif terakhir dipertahankan. |
+| `cdx uninstall` | Meminta konfirmasi melepas app/bin/PATH. Akun, config, sesi, dan state disimpan secara default. |
 
-## Pengembangan lokal
+`cdx update` tidak memperbarui Codex CLI. Codex yang dipasang melalui npm dikelola terpisah; gunakan `npm install -g @openai/codex` bila ingin memperbaruinya. Update cdx tidak melakukan reset atau stash untuk mengatasi clone yang kotor.
+
+Saat uninstall, untuk **menyimpan data**, setujui pelepasan app/bin/PATH dengan `y` lalu Enter, kemudian tekan Enter atau jawab `N` pada `Hapus JUGA seluruh akun, config, dan sesi runtime ini? [y/N]:`. Jika memilih penghapusan data, kamu juga harus mengetik persis `HAPUS DATA`; teks yang berbeda membatalkan seluruh uninstall. Uninstall cdx tidak menghapus clone sumber atau instalasi Codex global. Buka terminal baru setelah selesai.
+
+## Dukungan platform dan pengujian
+
+Windows, Linux, dan macOS memiliki launcher dan implementasi setup. Windows/macOS belum terbukti melalui pengujian langsung pada perangkat asli. Workflow CI untuk ketiga OS pada Node 20 dan 24 sudah tersedia, tetapi **belum dijalankan saat dokumentasi ini ditulis**; keberadaan workflow bukan hasil pengujian yang lulus.
+
+Untuk memeriksa perubahan lokal:
 
 ```sh
 node --test
+node scripts/secret-scan.mjs
 ```
 
-Tes memakai home/root sementara, key sintetis, Codex palsu, serta Git lokal sementara untuk update tanpa jaringan. Tidak ada tes yang membaca akun, config, atau sesi live. Workflow CI mencakup `windows-latest`, `ubuntu-latest`, dan `macos-latest`. `.task-local/` adalah bahan pemeriksaan lokal yang diabaikan Git dan tidak disalin sebagai app. LICENSE tetap berlaku.
+Tes memakai home/runtime sementara, key sintetis, Codex palsu, serta repo Git sementara untuk pengujian update tanpa jaringan. Tes ini tidak membuktikan koneksi API Xingchi atau fitur Codex pada semua platform. [LICENSE](LICENSE) memuat ketentuan lisensi proyek.
