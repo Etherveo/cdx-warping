@@ -1,0 +1,9 @@
+.task-local/
+node_modules/
+.cdx/
+.env
+*.env
+coverage/
+*.log
+.DS_Store
+Thumbs.db

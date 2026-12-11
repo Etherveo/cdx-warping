@@ -1,0 +1,15 @@
+{
+  "name": "cdx-warping",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Wrapper Codex CLI khusus Xingchi untuk Windows, Linux, dan macOS",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "secret-scan": "node scripts/secret-scan.mjs"
+  },
+  "license": "MIT"
+}

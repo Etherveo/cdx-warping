@@ -1,0 +1,27 @@
+# Config khusus Xingchi. Key diambil dari environment child Codex.
+model_provider = "OpenAI"
+model = "gpt-6.1-sol"
+review_model = "gpt-6.1-sol"
+model_reasoning_effort = "medium"
+model_verbosity = "high"
+model_context_window = 272000
+model_auto_compact_token_limit = 240000
+web_search = "live"
+
+[sandbox_workspace_write]
+network_access = true
+
+[features]
+api_key_model_discovery = true
+image_generation = true
+goals = true
+
+[model_providers.OpenAI]
+name = "Xingchi"
+base_url = "https://api.xingchiapi.com/v1"
+wire_api = "responses"
+requires_openai_auth = false
+env_key = "XINGCHI_API_KEY"
+
+[model_providers.OpenAI.http_headers]
+"x-openai-actor-authorization" = "local-image-extension"

@@ -1,0 +1,10 @@
+#!/bin/sh
+CDX_LAUNCH_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+if ! command -v node >/dev/null 2>&1; then
+  echo 'cdx memerlukan Node.js >=20. Pasang Node, lalu buka terminal baru.' >&2
+  exit 1
+fi
+if [ -f "$CDX_LAUNCH_DIR/src/cli.mjs" ]; then
+  exec node "$CDX_LAUNCH_DIR/src/cli.mjs" "$@"
+fi
+exec node "$CDX_LAUNCH_DIR/../app/src/cli.mjs" "$@"
